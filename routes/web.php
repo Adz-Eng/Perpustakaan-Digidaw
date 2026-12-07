@@ -3,6 +3,8 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\AuthorController;
+use App\Http\Controllers\PublisherController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -15,7 +17,9 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['au
 Route::middleware('auth')->group(function () {
     // Halaman sementara. Ganti dengan controller asli saat fiturnya dibuat.
     $halaman = [
+        'kategori'     => 'Data Kategori',
         'anggota'      => 'Data Anggota',
+        'petugas'      => 'Data Petugas',
         'peminjaman'   => 'Peminjaman',
         'pengembalian' => 'Pengembalian',
         'denda'        => 'Denda',
@@ -34,6 +38,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/buku/create', [BookController::class, 'create'])->name('buku.create');
     Route::post('/buku', [BookController::class, 'store'])->name('buku.store');
     Route::get('/buku/{id}', [BookController::class, 'show'])->name('buku.show');
+
+    // Data master: Penulis & Penerbit
+    Route::resource('penulis', AuthorController::class)
+        ->parameters(['penulis' => 'author'])
+        ->only(['index', 'store', 'update', 'destroy']);
+
+    Route::resource('penerbit', PublisherController::class)
+        ->parameters(['penerbit' => 'publisher'])
+        ->only(['index', 'store', 'update', 'destroy']);
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

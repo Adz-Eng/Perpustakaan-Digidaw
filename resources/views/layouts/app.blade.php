@@ -51,7 +51,11 @@
     $menu = [
         ['Dashboard',    'bi-house-door-fill',            route('dashboard'),          'dashboard'],
         ['Buku',         'bi-book-fill',                  route('buku.index'),         'buku.*'],
+        ['Penulis',      'bi-person-lines-fill',          route('penulis.index'),      'penulis.*'],
+        ['Penerbit',     'bi-building-fill',              route('penerbit.index'),     'penerbit.*'],
+        ['Kategori',     'bi-tags-fill',                  route('kategori.index'),     'kategori.*'],
         ['Anggota',      'bi-people-fill',                route('anggota.index'),      'anggota.*'],
+        ['Petugas',      'bi-person-badge-fill',          route('petugas.index'),      'petugas.*'],
         ['Peminjaman',   'bi-arrow-up-right-square-fill', route('peminjaman.index'),   'peminjaman.*'],
         ['Pengembalian', 'bi-arrow-return-left',          route('pengembalian.index'), 'pengembalian.*'],
         ['Denda',        'bi-cash-coin',                  route('denda.index'),        'denda.*'],
