@@ -8,9 +8,6 @@ use Illuminate\Validation\Rule;
 
 class PublisherController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
         $q = trim((string) $request->q);
@@ -26,20 +23,21 @@ class PublisherController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.penerbit.index', compact('penerbit', 'q'));
+        return view('admin.publishers.index', compact('penerbit', 'q'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('admin.publishers.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    public function show(Publisher $publisher)
+    {
+        $buku = $publisher->books()->orderBy('judul')->get();
+
+        return view('admin.publishers.show', compact('publisher', 'buku'));
+    }
+
     public function store(Request $request)
     {
         $data = $this->validasi($request);
@@ -50,25 +48,11 @@ class PublisherController extends Controller
             ->with('success', 'Penerbit "' . $data['nama_penerbit'] . '" berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Publisher $publisher)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Publisher $publisher)
     {
-        //
+        return view('admin.publishers.edit', compact('publisher'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Publisher $publisher)
     {
         $data = $this->validasi($request, $publisher->id);
@@ -79,9 +63,6 @@ class PublisherController extends Controller
             ->with('success', 'Penerbit "' . $data['nama_penerbit'] . '" berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Publisher $publisher)
     {
         if ($publisher->books()->exists()) {
@@ -99,9 +80,7 @@ class PublisherController extends Controller
     {
         return $request->validate([
             'nama_penerbit' => [
-                'required',
-                'string',
-                'max:100',
+                'required', 'string', 'max:100',
                 Rule::unique('publishers', 'nama_penerbit')->whereNull('deleted_at')->ignore($ignoreId),
             ],
             'alamat' => ['required', 'string', 'max:1000'],
