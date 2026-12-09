@@ -1,11 +1,17 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\BookController;
 use App\Http\Controllers\AuthorController;
-use App\Http\Controllers\PublisherController;
+use App\Http\Controllers\BookController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EbookController;
+use App\Http\Controllers\EksemplarBukuController;
+use App\Http\Controllers\MemberController;
+use App\Http\Controllers\PetugasController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublisherController;
+use App\Http\Controllers\RakBukuController;
+use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -18,12 +24,9 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['au
 Route::middleware('auth')->group(function () {
     // Halaman sementara. Ganti dengan controller asli saat fiturnya dibuat.
     $halaman = [
-        'anggota'      => 'Data Anggota',
-        'petugas'      => 'Data Petugas',
         'peminjaman'   => 'Peminjaman',
         'pengembalian' => 'Pengembalian',
         'denda'        => 'Denda',
-        'ebook'        => 'E-Book',
         'laporan'      => 'Laporan',
         'pengaturan'   => 'Pengaturan',
     ];
@@ -38,6 +41,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/buku/create', [BookController::class, 'create'])->name('buku.create');
     Route::post('/buku', [BookController::class, 'store'])->name('buku.store');
     Route::get('/buku/{id}', [BookController::class, 'show'])->name('buku.show');
+    Route::get('/buku/{id}/edit', [BookController::class, 'edit'])->name('buku.edit');
+    Route::put('/buku/{id}', [BookController::class, 'update'])->name('buku.update');
+    Route::delete('/buku/{id}', [BookController::class, 'destroy'])->name('buku.destroy');
+    Route::get('/buku/{id}/cover', [BookController::class, 'cover'])->name('buku.cover');
 
     // Data master: Penulis, Penerbit & Kategori
     Route::resource('penulis', AuthorController::class)
@@ -48,6 +55,29 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('kategori', CategoryController::class)
         ->parameters(['kategori' => 'category']);
+
+    // Rak Buku & Eksemplar Buku
+    Route::resource('rak-buku', RakBukuController::class)
+        ->parameters(['rak-buku' => 'rak'])
+        ->names('rak');
+
+    Route::resource('eksemplar', EksemplarBukuController::class);
+
+    // E-Book
+    Route::get('/ebook/{ebook}/download', [EbookController::class, 'download'])->name('ebook.download');
+    Route::resource('ebook', EbookController::class);
+
+    // Anggota: Admin & Petugas
+    Route::middleware(EnsureRole::class . ':Admin,Petugas')->group(function () {
+        Route::resource('anggota', MemberController::class)
+            ->parameters(['anggota' => 'member']);
+    });
+
+    // Petugas: hanya Admin
+    Route::middleware(EnsureRole::class . ':Admin')->group(function () {
+        Route::resource('petugas', PetugasController::class)
+            ->parameters(['petugas' => 'petugas']);
+    });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

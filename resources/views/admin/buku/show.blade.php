@@ -1,4 +1,4 @@
-@extends('layouts.perpus')
+@extends('layouts.app')
 
 @section('title', $buku->judul . ' - Perpustakaan Digital')
 
@@ -7,24 +7,41 @@
         <i class="bi bi-arrow-left me-1"></i>Kembali ke katalog
     </a>
 
-    <div class="card card-soft mt-3">
-        <div class="card-body p-4">
+    <div class="mt-3"><x-flash /></div>
+
+    <div class="card card-soft">
+        <div class="card-body p-3 p-md-4">
             <div class="row g-4">
-                <div class="col-md-4 col-lg-3">
+                <div class="col-8 col-sm-5 col-md-4 col-lg-3 mx-auto mx-md-0">
                     <div class="rounded-3 overflow-hidden position-relative d-flex align-items-center justify-content-center"
                          style="aspect-ratio:2/3;background:#dbe5f7;color:#6b86b8;font-size:3rem">
                         <i class="bi bi-book"></i>
                         @if ($buku->cover_image)
-                            <img src="{{ asset('storage/' . $buku->cover_image) }}" alt="Cover {{ $buku->judul }}"
+                            <img src="{{ route('buku.cover', $buku->id) }}?v={{ substr(md5($buku->cover_image), 0, 8) }}"
+                                 alt="Cover {{ $buku->judul }}"
                                  class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover"
                                  onerror="this.style.display='none'">
                         @endif
                     </div>
                 </div>
 
-                <div class="col-md-8 col-lg-9">
-                    <h1 class="h3 fw-bold mb-1">{{ $buku->judul }}</h1>
-                    <p class="text-muted mb-3">{{ $penulis->isNotEmpty() ? $penulis->join(', ') : 'Penulis tidak diketahui' }}</p>
+                <div class="col-12 col-md-8 col-lg-9">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                        <div style="min-width:0">
+                            <h1 class="h3 fw-bold mb-1">{{ $buku->judul }}</h1>
+                            <p class="text-muted mb-3">{{ $penulis->isNotEmpty() ? $penulis->join(', ') : 'Penulis tidak diketahui' }}</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{{ route('buku.edit', $buku->id) }}" class="btn btn-primary">
+                                <i class="bi bi-pencil-square me-1"></i>Edit
+                            </a>
+                            <form method="POST" action="{{ route('buku.destroy', $buku->id) }}"
+                                  onsubmit="return confirm('Hapus buku ini beserta eksemplarnya?')">
+                                @csrf @method('DELETE')
+                                <button class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Hapus</button>
+                            </form>
+                        </div>
+                    </div>
 
                     <div class="mb-3 d-flex flex-wrap gap-2">
                         @foreach ($kategori as $k)
@@ -58,8 +75,49 @@
                     </dl>
 
                     <h6 class="fw-bold">Sinopsis</h6>
-                    <p class="text-secondary" style="white-space:pre-line">{{ $buku->sinopsis ?: 'Belum ada sinopsis.' }}</p>
+                    <p class="text-secondary mb-0" style="white-space:pre-line">{{ $buku->sinopsis ?: 'Belum ada sinopsis.' }}</p>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Eksemplar --}}
+    <div class="card card-soft mt-4">
+        <div class="card-body p-3 p-md-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h6 class="fw-bold mb-0">Eksemplar ({{ $eksemplar->count() }})</h6>
+                <a href="{{ route('eksemplar.create', ['buku_id' => $buku->id]) }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>Tambah Eksemplar
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Barcode</th>
+                            <th>Rak</th>
+                            <th>Kondisi</th>
+                            <th>Status</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($eksemplar as $e)
+                            <tr>
+                                <td><code>{{ $e->kode_barcode }}</code></td>
+                                <td>{{ $e->nama_rak }}</td>
+                                <td><span class="badge text-bg-{{ ['Bagus' => 'success', 'Rusak' => 'warning', 'Hilang' => 'danger'][$e->kondisi_fisik] ?? 'secondary' }}">{{ $e->kondisi_fisik }}</span></td>
+                                <td><span class="badge text-bg-{{ ['Tersedia' => 'success', 'Dipinjam' => 'primary', 'Perawatan' => 'warning'][$e->status] ?? 'secondary' }}">{{ $e->status }}</span></td>
+                                <td class="text-end">
+                                    <a href="{{ route('eksemplar.show', $e->id) }}" class="btn btn-sm btn-outline-secondary" title="Detail"><i class="bi bi-eye"></i></a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="text-center text-muted py-4">Belum ada eksemplar.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>

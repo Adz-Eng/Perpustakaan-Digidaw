@@ -1,0 +1,20 @@
+
+@extends('layouts.app')
+
+@section('title', 'Tambah E-Book - Perpustakaan Digital')
+
+@section('content')
+    <div class="mb-3">
+        <a href="{{ route('ebook.index') }}" class="text-decoration-none small">
+            <i class="bi bi-arrow-left me-1"></i>Kembali ke Data E-Book
+        </a>
+    </div>
+
+    <h1 class="h3 fw-bold mb-4"><i class="bi bi-tablet-fill text-primary me-2"></i>Tambah E-Book</h1>
+
+    <div class="card card-soft" style="max-width:640px">
+        <div class="card-body p-4">
+            @include('admin.ebook._form')
+        </div>
+    </div>
+@endsection

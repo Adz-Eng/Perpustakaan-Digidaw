@@ -4,62 +4,93 @@ namespace App\Http\Controllers;
 
 use App\Models\RakBuku;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class RakBukuController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $q = trim((string) $request->q);
+
+        $rak = RakBuku::withCount('eksemplar')
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('kode_rak', 'like', "%{$q}%")
+                        ->orWhere('nama_rak', 'like', "%{$q}%")
+                        ->orWhere('deskripsi_lokasi', 'like', "%{$q}%");
+                });
+            })
+            ->orderBy('kode_rak')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.rak.index', compact('rak', 'q'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('admin.rak.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $data = $this->validasi($request);
+
+        RakBuku::create($data);
+
+        return redirect()->route('rak.index')
+            ->with('success', 'Rak "' . $data['nama_rak'] . '" berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(RakBuku $rakBuku)
+    public function show(RakBuku $rak)
     {
-        //
+        $eksemplar = $rak->eksemplar()->with('buku')->orderBy('kode_barcode')->paginate(10);
+
+        return view('admin.rak.show', compact('rak', 'eksemplar'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(RakBuku $rakBuku)
+    public function edit(RakBuku $rak)
     {
-        //
+        return view('admin.rak.edit', compact('rak'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, RakBuku $rakBuku)
+    public function update(Request $request, RakBuku $rak)
     {
-        //
+        $data = $this->validasi($request, $rak->id);
+
+        $rak->update($data);
+
+        return redirect()->route('rak.index')
+            ->with('success', 'Rak "' . $data['nama_rak'] . '" berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(RakBuku $rakBuku)
+    public function destroy(RakBuku $rak)
     {
-        //
+        if ($rak->eksemplar()->exists()) {
+            return redirect()->route('rak.index')
+                ->with('error', 'Rak "' . $rak->nama_rak . '" tidak bisa dihapus karena masih berisi eksemplar buku.');
+        }
+
+        $rak->delete();
+
+        return redirect()->route('rak.index')
+            ->with('success', 'Rak "' . $rak->nama_rak . '" berhasil dihapus.');
+    }
+
+    private function validasi(Request $request, ?int $ignoreId = null): array
+    {
+        return $request->validate([
+            'kode_rak'         => ['required', 'string', 'max:100'],
+            // Kolom nama_rak unik di level database (termasuk data yang sudah dihapus lunak)
+            'nama_rak'         => ['required', 'string', 'max:100', Rule::unique('rak_bukus', 'nama_rak')->ignore($ignoreId)],
+            'deskripsi_lokasi' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'kode_rak.required' => 'Kode rak wajib diisi.',
+            'kode_rak.max'      => 'Kode rak maksimal 100 karakter.',
+            'nama_rak.required' => 'Nama rak wajib diisi.',
+            'nama_rak.max'      => 'Nama rak maksimal 100 karakter.',
+            'nama_rak.unique'   => 'Nama rak sudah dipakai.',
+            'deskripsi_lokasi.max' => 'Deskripsi lokasi maksimal 1000 karakter.',
+        ]);
     }
 }

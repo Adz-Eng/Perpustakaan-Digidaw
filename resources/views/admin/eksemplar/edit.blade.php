@@ -1,0 +1,19 @@
+@extends('layouts.app')
+
+@section('title', 'Edit Eksemplar - Perpustakaan Digital')
+
+@section('content')
+    <div class="mb-3">
+        <a href="{{ route('eksemplar.index') }}" class="text-decoration-none small">
+            <i class="bi bi-arrow-left me-1"></i>Kembali ke Eksemplar Buku
+        </a>
+    </div>
+
+    <h1 class="h3 fw-bold mb-4"><i class="bi bi-upc-scan text-primary me-2"></i>Edit Eksemplar</h1>
+
+    <div class="card card-soft" style="max-width:640px">
+        <div class="card-body p-3 p-md-4">
+            @include('admin.eksemplar._form')
+        </div>
+    </div>
+@endsection
