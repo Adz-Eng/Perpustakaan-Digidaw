@@ -6,7 +6,7 @@
 
     <div class="mb-3">
         <label for="nama_penulis" class="form-label fw-medium">Nama Penulis <span class="text-danger">*</span></label>
-        <input type="text" name="nama_penulis" id="nama_penulis" maxlength="100" required autofocus
+        <input type="text" name="nama_penulis" id="nama_penulis" maxlength="100" autofocus
                class="form-control @error('nama_penulis') is-invalid @enderror"
                value="{{ old('nama_penulis', $isEdit ? $author->nama_penulis : '') }}">
         @error('nama_penulis') <div class="invalid-feedback">{{ $message }}</div> @enderror

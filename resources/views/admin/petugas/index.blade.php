@@ -64,7 +64,7 @@
                                     <a href="{{ route('petugas.show', $row->id) }}" class="btn btn-sm btn-outline-secondary" title="Detail"><i class="bi bi-eye"></i></a>
                                     <a href="{{ route('petugas.edit', $row->id) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil-square"></i></a>
                                     <form method="POST" action="{{ route('petugas.destroy', $row->id) }}" class="d-inline"
-                                          onsubmit="return confirm('Hapus petugas ini?')">
+                                          data-confirm="Hapus petugas ini?">
                                         @csrf @method('DELETE')
                                         <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                                     </form>

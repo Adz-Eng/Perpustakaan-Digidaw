@@ -15,7 +15,7 @@
             <a href="{{ route('rak.edit', $rak->id) }}" class="btn btn-primary">
                 <i class="bi bi-pencil-square me-1"></i>Edit
             </a>
-            <form method="POST" action="{{ route('rak.destroy', $rak->id) }}" onsubmit="return confirm('Hapus rak ini?')">
+            <form method="POST" action="{{ route('rak.destroy', $rak->id) }}" data-confirm="Hapus rak ini?">
                 @csrf @method('DELETE')
                 <button class="btn btn-outline-danger" @if ($eksemplar->total() > 0) disabled title="Masih berisi eksemplar buku" @endif>
                     <i class="bi bi-trash me-1"></i>Hapus
@@ -24,18 +24,6 @@
         </div>
     </div>
 
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
-        </div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
-        </div>
-    @endif
 
     <div class="row g-4">
         <div class="col-lg-4">

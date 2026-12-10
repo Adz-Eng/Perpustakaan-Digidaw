@@ -13,7 +13,6 @@
         </a>
     </div>
 
-   <x-flash />
 
     <div class="card card-soft">
         <div class="card-body">
@@ -52,7 +51,7 @@
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
                                     <form method="POST" action="{{ route('penulis.destroy', $row->id) }}" class="d-inline"
-                                          onsubmit="return confirm('Hapus penulis ini?')">
+                                          data-confirm="Hapus penulis ini?">
                                         @csrf @method('DELETE')
                                         <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                                     </form>

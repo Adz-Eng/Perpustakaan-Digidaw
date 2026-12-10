@@ -13,7 +13,7 @@
         <h1 class="h3 fw-bold mb-0"><i class="bi bi-upc-scan text-primary me-2"></i><code class="fs-4">{{ $eksemplar->kode_barcode }}</code></h1>
         <div class="d-flex gap-2">
             <a href="{{ route('eksemplar.edit', $eksemplar->id) }}" class="btn btn-primary"><i class="bi bi-pencil-square me-1"></i>Edit</a>
-            <form method="POST" action="{{ route('eksemplar.destroy', $eksemplar->id) }}" onsubmit="return confirm('Hapus eksemplar ini?')">
+            <form method="POST" action="{{ route('eksemplar.destroy', $eksemplar->id) }}" data-confirm="Hapus eksemplar ini?">
                 @csrf @method('DELETE')
                 <button class="btn btn-outline-danger" @if ($eksemplar->status === 'Dipinjam') disabled title="Sedang dipinjam" @endif>
                     <i class="bi bi-trash me-1"></i>Hapus

@@ -30,7 +30,7 @@
             @endif
             @if ($bisaBatal)
                 <form method="POST" action="{{ route('peminjaman.destroy', $peminjaman->id) }}"
-                      onsubmit="return confirm('Batalkan peminjaman ini? Stok buku akan dikembalikan.')">
+                      data-confirm="Batalkan peminjaman ini?" data-confirm-text="Stok buku akan dikembalikan." data-confirm-ok="Ya, batalkan">
                     @csrf @method('DELETE')
                     <button class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Batalkan</button>
                 </form>

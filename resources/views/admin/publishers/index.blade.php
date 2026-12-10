@@ -13,18 +13,6 @@
         </a>
     </div>
 
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
-        </div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
-        </div>
-    @endif
 
     <div class="card card-soft">
         <div class="card-body">
@@ -43,7 +31,7 @@
                         <tr>
                             <th style="width:60px">No</th>
                             <th>Nama Penerbit</th>
-                            <th>Alamat</th>
+                            <th class="d-none d-md-table-cell">Alamat</th>
                             <th class="text-center">Jumlah Buku</th>
                             <th class="text-end" style="width:170px">Aksi</th>
                         </tr>
@@ -55,7 +43,7 @@
                                 <td class="fw-medium">
                                     <a href="{{ route('penerbit.show', $row->id) }}" class="text-decoration-none">{{ $row->nama_penerbit }}</a>
                                 </td>
-                                <td class="text-secondary">{{ \Illuminate\Support\Str::limit($row->alamat, 80) }}</td>
+                                <td class="text-secondary d-none d-md-table-cell">{{ \Illuminate\Support\Str::limit($row->alamat, 80) }}</td>
                                 <td class="text-center"><span class="badge text-bg-primary rounded-pill">{{ $row->books_count }}</span></td>
                                 <td class="text-end text-nowrap">
                                     <a href="{{ route('penerbit.show', $row->id) }}" class="btn btn-sm btn-outline-secondary" title="Detail">
@@ -65,7 +53,7 @@
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
                                     <form method="POST" action="{{ route('penerbit.destroy', $row->id) }}" class="d-inline"
-                                          onsubmit="return confirm('Hapus penerbit ini?')">
+                                          data-confirm="Hapus penerbit ini?">
                                         @csrf @method('DELETE')
                                         <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                                     </form>

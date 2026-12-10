@@ -13,7 +13,7 @@
         <h1 class="h3 fw-bold mb-0"><i class="bi bi-people-fill text-primary me-2"></i>{{ $member->user?->nama }}</h1>
         <div class="d-flex gap-2">
             <a href="{{ route('anggota.edit', $member->id) }}" class="btn btn-primary"><i class="bi bi-pencil-square me-1"></i>Edit</a>
-            <form method="POST" action="{{ route('anggota.destroy', $member->id) }}" onsubmit="return confirm('Hapus anggota ini?')">
+            <form method="POST" action="{{ route('anggota.destroy', $member->id) }}" data-confirm="Hapus anggota ini?">
                 @csrf @method('DELETE')
                 <button class="btn btn-outline-danger" @if ($aktifPinjam > 0) disabled title="Masih memiliki peminjaman aktif" @endif>
                     <i class="bi bi-trash me-1"></i>Hapus

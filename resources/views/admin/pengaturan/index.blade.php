@@ -112,7 +112,7 @@
     </form>
 
     <form method="POST" action="{{ route('pengaturan.reset') }}" class="mt-3 text-end"
-          onsubmit="return confirm('Kembalikan semua pengaturan ke nilai bawaan?')">
+          data-confirm="Kembalikan ke nilai bawaan?" data-confirm-text="Semua pengaturan yang tersimpan akan dihapus." data-confirm-ok="Ya, kembalikan">
         @csrf @method('DELETE')
         <button class="btn btn-link text-danger text-decoration-none"><i class="bi bi-arrow-counterclockwise me-1"></i>Kembalikan ke nilai bawaan</button>
     </form>

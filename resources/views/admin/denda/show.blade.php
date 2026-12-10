@@ -21,7 +21,7 @@
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('denda.edit', $denda->id) }}" class="btn btn-primary"><i class="bi bi-pencil-square me-1"></i>Edit</a>
-            <form method="POST" action="{{ route('denda.destroy', $denda->id) }}" onsubmit="return confirm('Hapus denda ini?')">
+            <form method="POST" action="{{ route('denda.destroy', $denda->id) }}" data-confirm="Hapus denda ini?">
                 @csrf @method('DELETE')
                 <button class="btn btn-outline-danger" @if ($denda->jumlah_dibayar > 0) disabled title="Sudah ada pembayaran" @endif>
                     <i class="bi bi-trash me-1"></i>Hapus
@@ -88,7 +88,7 @@
                             <div class="d-flex flex-wrap gap-2">
                                 <button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Catat Pembayaran</button>
                                 <button class="btn btn-success" name="lunasi" value="1" formnovalidate
-                                        onclick="return confirm('Lunasi sisa denda {{ $rp($sisa) }}?')">
+                                        data-confirm="Lunasi denda ini?" data-confirm-text="Sisa denda {{ $rp($sisa) }} akan dicatat sebagai lunas." data-confirm-ok="Ya, lunasi" data-confirm-tone="success">
                                     <i class="bi bi-cash-stack me-1"></i>Lunasi ({{ $rp($sisa) }})
                                 </button>
                             </div>

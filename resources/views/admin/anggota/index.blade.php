@@ -63,7 +63,7 @@
                                     <a href="{{ route('anggota.show', $row->id) }}" class="btn btn-sm btn-outline-secondary" title="Detail"><i class="bi bi-eye"></i></a>
                                     <a href="{{ route('anggota.edit', $row->id) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil-square"></i></a>
                                     <form method="POST" action="{{ route('anggota.destroy', $row->id) }}" class="d-inline"
-                                          onsubmit="return confirm('Hapus anggota ini?')">
+                                          data-confirm="Hapus anggota ini?">
                                         @csrf @method('DELETE')
                                         <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                                     </form>

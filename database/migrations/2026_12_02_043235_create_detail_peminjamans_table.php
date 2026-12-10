@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('peminjaman_id')->constrained('peminjamans')->cascadeOnDelete()->cascadeOnUpdate();
             $table->foreignId('eksemplar_id')->constrained('eksemplar_bukus')->restrictOnDelete()->cascadeOnUpdate();
-            $table->enum('status', ['Dipinjam', 'Dikembalikan'])->default('Dipinjam');
+            $table->enum('status', ['Dipinjam', 'Dikembalikan', 'Hilang'])->default('Dipinjam');
             $table->timestamps();
             $table->softDeletes();
         });

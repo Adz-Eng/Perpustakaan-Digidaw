@@ -17,6 +17,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublisherController;
 use App\Http\Controllers\RakBukuController;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\PreventDuplicateSubmission;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -26,7 +27,7 @@ Route::get('/', function () {
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])
     ->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', PreventDuplicateSubmission::class])->group(function () {
     // Halaman Buku
     Route::get('/buku', [BookController::class, 'index'])->name('buku.index');
     Route::get('/buku/create', [BookController::class, 'create'])->name('buku.create');

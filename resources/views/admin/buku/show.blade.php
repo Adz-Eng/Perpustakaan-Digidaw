@@ -36,7 +36,7 @@
                                 <i class="bi bi-pencil-square me-1"></i>Edit
                             </a>
                             <form method="POST" action="{{ route('buku.destroy', $buku->id) }}"
-                                  onsubmit="return confirm('Hapus buku ini beserta eksemplarnya?')">
+                                  data-confirm="Hapus buku ini?" data-confirm-text="Eksemplar dan e-book milik buku ini juga akan ikut dihapus.">
                                 @csrf @method('DELETE')
                                 <button class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Hapus</button>
                             </form>

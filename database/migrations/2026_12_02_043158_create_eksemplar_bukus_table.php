@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('rak_id')->constrained('rak_bukus')->restrictOnDelete()->cascadeOnUpdate();
             $table->string('kode_barcode', 100)->unique();
             $table->enum('kondisi_fisik', ['Bagus', 'Rusak', 'Hilang'])->default('Bagus');
-            $table->enum('status', ['Tersedia', 'Dipinjam', 'Perawatan'])->default('Tersedia');
+            $table->enum('status', ['Tersedia', 'Dipinjam', 'Perawatan', 'Hilang'])->default('Tersedia');
             $table->timestamps();
             $table->softDeletes();
         });

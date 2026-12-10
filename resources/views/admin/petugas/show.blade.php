@@ -13,7 +13,7 @@
         <h1 class="h3 fw-bold mb-0"><i class="bi bi-person-badge-fill text-primary me-2"></i>{{ $petugas->nama }}</h1>
         <div class="d-flex gap-2">
             <a href="{{ route('petugas.edit', $petugas->id) }}" class="btn btn-primary"><i class="bi bi-pencil-square me-1"></i>Edit</a>
-            <form method="POST" action="{{ route('petugas.destroy', $petugas->id) }}" onsubmit="return confirm('Hapus petugas ini?')">
+            <form method="POST" action="{{ route('petugas.destroy', $petugas->id) }}" data-confirm="Hapus petugas ini?">
                 @csrf @method('DELETE')
                 <button class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Hapus</button>
             </form>

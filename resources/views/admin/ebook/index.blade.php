@@ -13,18 +13,6 @@
         </a>
     </div>
 
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
-        </div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
-        </div>
-    @endif
 
     <div class="card card-soft">
         <div class="card-body">
@@ -51,7 +39,7 @@
                             <th>Judul Buku</th>
                             <th>Format</th>
                             <th>Ukuran</th>
-                            <th>Ditambahkan</th>
+                            <th class="d-none d-md-table-cell">Ditambahkan</th>
                             <th class="text-end" style="width:210px">Aksi</th>
                         </tr>
                     </thead>
@@ -64,7 +52,7 @@
                                 </td>
                                 <td><span class="badge text-bg-info">{{ $row->format_file }}</span></td>
                                 <td>{{ number_format($row->ukuran, 2, ',', '.') }} MB</td>
-                                <td class="text-secondary">{{ $row->created_at?->format('d M Y') }}</td>
+                                <td class="text-secondary d-none d-md-table-cell">{{ $row->created_at?->format('d M Y') }}</td>
                                 <td class="text-end text-nowrap">
                                     <a href="{{ route('ebook.download', $row->id) }}" class="btn btn-sm btn-outline-success" title="Unduh">
                                         <i class="bi bi-download"></i>
@@ -76,7 +64,7 @@
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
                                     <form method="POST" action="{{ route('ebook.destroy', $row->id) }}" class="d-inline"
-                                          onsubmit="return confirm('Hapus e-book ini?')">
+                                          data-confirm="Hapus e-book ini?">
                                         @csrf @method('DELETE')
                                         <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                                     </form>

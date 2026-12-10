@@ -18,25 +18,13 @@
             <a href="{{ route('ebook.edit', $ebook->id) }}" class="btn btn-primary">
                 <i class="bi bi-pencil-square me-1"></i>Edit
             </a>
-            <form method="POST" action="{{ route('ebook.destroy', $ebook->id) }}" onsubmit="return confirm('Hapus e-book ini?')">
+            <form method="POST" action="{{ route('ebook.destroy', $ebook->id) }}" data-confirm="Hapus e-book ini?">
                 @csrf @method('DELETE')
                 <button class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Hapus</button>
             </form>
         </div>
     </div>
 
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
-        </div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
-        </div>
-    @endif
 
     <div class="card card-soft" style="max-width:640px">
         <div class="card-body">

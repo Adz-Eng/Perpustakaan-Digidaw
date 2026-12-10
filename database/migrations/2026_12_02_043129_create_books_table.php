@@ -24,6 +24,7 @@ return new class extends Migration
             $table->foreignId('penerbit_id')->constrained('publishers')->restrictOnDelete()->cascadeOnUpdate();
             $table->integer('total_stok');
             $table->integer('stok_tersedia');
+            $table->integer('harga');
             $table->timestamps();
             $table->softDeletes();
         });
