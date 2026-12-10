@@ -5,8 +5,13 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EbookController;
+use App\Http\Controllers\DendaController;
 use App\Http\Controllers\EksemplarBukuController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\MemberController;
+use App\Http\Controllers\PeminjamanController;
+use App\Http\Controllers\PengaturanController;
+use App\Http\Controllers\PengembalianController;
 use App\Http\Controllers\PetugasController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublisherController;
@@ -22,20 +27,6 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['au
     ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    // Halaman sementara. Ganti dengan controller asli saat fiturnya dibuat.
-    $halaman = [
-        'peminjaman'   => 'Peminjaman',
-        'pengembalian' => 'Pengembalian',
-        'denda'        => 'Denda',
-        'laporan'      => 'Laporan',
-        'pengaturan'   => 'Pengaturan',
-    ];
-
-    foreach ($halaman as $slug => $judul) {
-        Route::get("/{$slug}", fn() => view('placeholder', compact('judul')))
-            ->name("{$slug}.index");
-    }
-
     // Halaman Buku
     Route::get('/buku', [BookController::class, 'index'])->name('buku.index');
     Route::get('/buku/create', [BookController::class, 'create'])->name('buku.create');
@@ -67,6 +58,29 @@ Route::middleware('auth')->group(function () {
     Route::get('/ebook/{ebook}/download', [EbookController::class, 'download'])->name('ebook.download');
     Route::resource('ebook', EbookController::class);
 
+    // Sirkulasi (peminjaman, pengembalian, denda) dan laporan: Admin & Petugas
+    Route::middleware(EnsureRole::class . ':Admin,Petugas')->group(function () {
+        Route::resource('peminjaman', PeminjamanController::class)
+            ->only(['index', 'create', 'store', 'show', 'destroy'])
+            ->parameters(['peminjaman' => 'peminjaman']);
+        Route::patch('/peminjaman/{peminjaman}/perpanjang', [PeminjamanController::class, 'perpanjang'])
+            ->name('peminjaman.perpanjang');
+
+        Route::resource('pengembalian', PengembalianController::class)
+            ->only(['index', 'create', 'store', 'show'])
+            ->parameters(['pengembalian' => 'pengembalian']);
+
+        Route::resource('denda', DendaController::class)
+            ->only(['index', 'show', 'edit', 'update', 'destroy'])
+            ->parameters(['denda' => 'denda']);
+        Route::post('/denda/{denda}/bayar', [DendaController::class, 'bayar'])->name('denda.bayar');
+
+        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::get('/laporan/peminjaman', [LaporanController::class, 'peminjaman'])->name('laporan.peminjaman');
+        Route::get('/laporan/denda', [LaporanController::class, 'denda'])->name('laporan.denda');
+        Route::get('/laporan/export/{jenis}', [LaporanController::class, 'export'])->name('laporan.export');
+    });
+
     // Anggota: Admin & Petugas
     Route::middleware(EnsureRole::class . ':Admin,Petugas')->group(function () {
         Route::resource('anggota', MemberController::class)
@@ -75,6 +89,10 @@ Route::middleware('auth')->group(function () {
 
     // Petugas: hanya Admin
     Route::middleware(EnsureRole::class . ':Admin')->group(function () {
+        Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
+        Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
+        Route::delete('/pengaturan', [PengaturanController::class, 'reset'])->name('pengaturan.reset');
+
         Route::resource('petugas', PetugasController::class)
             ->parameters(['petugas' => 'petugas']);
     });

@@ -2,9 +2,9 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use App\Models\Pengaturan;
 use Illuminate\Pagination\Paginator;
-
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,5 +22,16 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
+
+        // Pengaturan dari halaman admin menimpa nilai bawaan di config/perpustakaan.php
+        try {
+            $tersimpan = Pengaturan::semua();
+
+            if ($tersimpan) {
+                config(['perpustakaan' => array_merge(config('perpustakaan', []), $tersimpan)]);
+            }
+        } catch (\Throwable $e) {
+            // Tabel belum dimigrasi atau cache belum siap: pakai nilai bawaan
+        }
     }
 }

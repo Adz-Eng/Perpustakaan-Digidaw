@@ -52,6 +52,16 @@
             .table > :not(caption) > * > * { padding: .5rem .4rem; }
             .pagination { flex-wrap: wrap; justify-content: center; }
         }
+
+        /* ---------- Cetak ---------- */
+        @media print {
+            .sidebar, .topbar, .no-print, .btn-close { display: none !important; }
+            body { background: #fff !important; }
+            main { padding: 0 !important; }
+            .card-soft { box-shadow: none !important; border: 1px solid #dee2e6 !important; }
+            .table-responsive { overflow: visible !important; }
+            .d-none.d-md-table-cell, .d-none.d-sm-table-cell { display: table-cell !important; }
+        }
     </style>
     @stack('styles')
 </head>
@@ -74,12 +84,12 @@
         ['Eksemplar',    'bi-upc-scan',                   route('eksemplar.index'),    'eksemplar.*',    null],
         ['Anggota',      'bi-people-fill',                route('anggota.index'),      'anggota.*',      ['Admin', 'Petugas']],
         ['Petugas',      'bi-person-badge-fill',          route('petugas.index'),      'petugas.*',      ['Admin']],
-        ['Peminjaman',   'bi-arrow-up-right-square-fill', route('peminjaman.index'),   'peminjaman.*',   null],
-        ['Pengembalian', 'bi-arrow-return-left',          route('pengembalian.index'), 'pengembalian.*', null],
-        ['Denda',        'bi-cash-coin',                  route('denda.index'),        'denda.*',        null],
+        ['Peminjaman',   'bi-arrow-up-right-square-fill', route('peminjaman.index'),   'peminjaman.*',   ['Admin', 'Petugas']],
+        ['Pengembalian', 'bi-arrow-return-left',          route('pengembalian.index'), 'pengembalian.*', ['Admin', 'Petugas']],
+        ['Denda',        'bi-cash-coin',                  route('denda.index'),        'denda.*',        ['Admin', 'Petugas']],
         ['E-Book',       'bi-tablet-fill',                route('ebook.index'),        'ebook.*',        null],
-        ['Laporan',      'bi-bar-chart-fill',             route('laporan.index'),      'laporan.*',      null],
-        ['Pengaturan',   'bi-gear-fill',                  route('pengaturan.index'),   'pengaturan.*',   null],
+        ['Laporan',      'bi-bar-chart-fill',             route('laporan.index'),      'laporan.*',      ['Admin', 'Petugas']],
+        ['Pengaturan',   'bi-gear-fill',                  route('pengaturan.index'),   'pengaturan.*',   ['Admin']],
     ];
 @endphp
 
@@ -136,7 +146,8 @@
             </form>
 
             <div class="ms-auto order-2 order-md-3 d-flex align-items-center gap-3">
-                <a href="{{ route('peminjaman.index') }}" class="position-relative text-secondary fs-5" title="Peminjaman terlambat">
+@if (in_array($peran, ['Admin', 'Petugas'], true))
+                                <a href="{{ route('peminjaman.index') }}" class="position-relative text-secondary fs-5" title="Peminjaman terlambat">
                     <i class="bi bi-bell-fill"></i>
                     @if (($notifTerlambat ?? 0) > 0)
                         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.6rem">
@@ -144,6 +155,7 @@
                         </span>
                     @endif
                 </a>
+                @endif
 
                 <div class="dropdown">
                     <a href="#" class="d-flex align-items-center gap-2 text-decoration-none text-dark" data-bs-toggle="dropdown" aria-expanded="false">
