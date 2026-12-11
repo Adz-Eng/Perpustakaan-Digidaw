@@ -74,13 +74,13 @@
                         <input type="text" name="edisi" value="{{ old('edisi') }}" maxlength="100" class="form-control">
                     </div>
 
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <label class="form-label fw-semibold">Jumlah Stok</label>
                         <input type="number" name="total_stok" value="{{ old('total_stok', 1) }}" min="1" max="500" required class="form-control">
                         <div class="form-text">Satu eksemplar dibuat untuk tiap stok.</div>
                     </div>
 
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <label class="form-label fw-semibold">Rak</label>
                         <select name="rak_id" required class="form-select">
                             <option value="">Pilih rak</option>
@@ -88,6 +88,12 @@
                                 <option value="{{ $r->id }}" @selected(old('rak_id') == $r->id)>{{ $r->nama_rak }}</option>
                             @endforeach
                         </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Harga (Rp)</label>
+                        <input type="number" name="harga" value="{{ old('harga', 0) }}" min="0" step="1000" class="form-control">
+                        <div class="form-text">Dipakai sebagai denda jika buku hilang.</div>
                     </div>
 
                     <div class="col-md-6">

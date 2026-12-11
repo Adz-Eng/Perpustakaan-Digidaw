@@ -86,7 +86,7 @@
                             $catatan = old("item.$kunci.catatan");
                             $denda   = old("item.$kunci.denda");
                         @endphp
-                        <div class="border rounded-3 p-3 mb-3 item-kembali">
+                        <div class="border rounded-3 p-3 mb-3 item-kembali" data-hilang="{{ (int) (($pakaiHarga && ($i->harga ?? 0) > 0) ? $i->harga : $dendaHilang) }}">
                             <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
                                 <div class="form-check">
                                     <input class="form-check-input ikut" type="checkbox" name="item[{{ $kunci }}][ikut]" value="1" id="ikut{{ $kunci }}" @checked($ikut)>
@@ -157,7 +157,7 @@
                         kotak.querySelector('.detail-item').style.opacity = aktif ? 1 : .5;
 
                         if (rusakHilang && input.value === '' && !input.dataset.sentuh) {
-                            input.value = bawaan[status];
+                            input.value = status === 'Dinyatakan Hilang' ? parseFloat(kotak.dataset.hilang) : bawaan[status];
                         }
                         if (!rusakHilang) { input.value = ''; delete input.dataset.sentuh; }
 

@@ -20,6 +20,7 @@ class Pengaturan extends Model
         'denda_per_hari'            => 'int',
         'denda_rusak'               => 'int',
         'denda_hilang'              => 'int',
+        'denda_hilang_pakai_harga'  => 'bool',
         'blokir_jika_ada_denda'     => 'bool',
         'blokir_jika_ada_terlambat' => 'bool',
     ];

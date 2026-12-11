@@ -9,6 +9,11 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        // Anggota memakai halaman portal sendiri
+        if (auth()->user()?->role?->role === 'Anggota') {
+            return redirect()->route('member.dashboard');
+        }
+
         $today          = Carbon::today();
         $awalBulan      = $today->copy()->startOfMonth();
         $awalBulanLalu  = $awalBulan->copy()->subMonth();

@@ -81,6 +81,11 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="form-check form-switch mt-3">
+                            <input class="form-check-input" type="checkbox" role="switch" name="denda_hilang_pakai_harga" id="hilang_harga" value="1"
+                                   @checked($errors->any() ? old('denda_hilang_pakai_harga') : $p['denda_hilang_pakai_harga'])>
+                            <label class="form-check-label" for="hilang_harga">Denda buku hilang = harga buku (jika harga terisi)</label>
+                        </div>
                         <div class="form-text mt-2">Denda rusak dan hilang hanyalah nilai awal. Petugas tetap bisa mengubahnya saat pengembalian.</div>
                     </div>
                 </div>

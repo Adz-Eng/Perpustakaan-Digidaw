@@ -72,6 +72,9 @@
 
                         <dt class="col-sm-4 col-lg-3 text-muted fw-normal">Edisi</dt>
                         <dd class="col-sm-8 col-lg-9">{{ $buku->edisi ?: '-' }}</dd>
+
+                        <dt class="col-sm-4 col-lg-3 text-muted fw-normal">Harga</dt>
+                        <dd class="col-sm-8 col-lg-9">{{ ($buku->harga ?? 0) > 0 ? 'Rp ' . number_format($buku->harga, 0, ',', '.') : '-' }}</dd>
                     </dl>
 
                     <h6 class="fw-bold">Sinopsis</h6>

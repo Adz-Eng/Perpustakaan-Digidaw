@@ -85,7 +85,7 @@ class PengembalianController extends Controller
                 ->whereNull('d.deleted_at')
                 ->where('d.status', 'Dipinjam')
                 ->orderBy('b.judul')
-                ->get(['d.id', 'e.kode_barcode', 'b.judul']);
+                ->get(['d.id', 'e.kode_barcode', 'b.judul', 'b.harga']);
 
             $hariTerlambat = Sirkulasi::hariTerlambat($peminjaman->tanggal_jatuh_tempo);
         }
@@ -98,6 +98,7 @@ class PengembalianController extends Controller
             'dendaPerHari'  => (int) config('perpustakaan.denda_per_hari'),
             'dendaRusak'    => (int) config('perpustakaan.denda_rusak'),
             'dendaHilang'   => (int) config('perpustakaan.denda_hilang'),
+            'pakaiHarga'    => (bool) config('perpustakaan.denda_hilang_pakai_harga'),
             'statusList'    => DetailPengembalian::STATUS,
         ]);
     }
@@ -149,7 +150,7 @@ class PengembalianController extends Controller
             $details = DetailPeminjaman::where('peminjaman_id', $peminjamanId)
                 ->where('status', 'Dipinjam')
                 ->whereIn('id', $ids)
-                ->with('eksemplar')
+                ->with('eksemplar.buku')
                 ->get()
                 ->keyBy('id');
 
@@ -207,6 +208,14 @@ class PengembalianController extends Controller
                 if ($status !== 'Dikembalikan Bagus') {
                     $rusak   = $status === 'Dikembalikan Rusak';
                     $bawaan  = (int) config($rusak ? 'perpustakaan.denda_rusak' : 'perpustakaan.denda_hilang');
+
+                    // Buku hilang: pakai harga buku bila terisi dan pengaturannya aktif
+                    if (! $rusak && config('perpustakaan.denda_hilang_pakai_harga')) {
+                        $harga = (float) ($eksemplar->buku->harga ?? 0);
+                        if ($harga > 0) {
+                            $bawaan = $harga;
+                        }
+                    }
                     $jumlah  = ($input['denda'] ?? '') === '' ? $bawaan : (float) $input['denda'];
 
                     if ($jumlah > 0) {

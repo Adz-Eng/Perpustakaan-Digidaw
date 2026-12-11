@@ -35,6 +35,7 @@ class PengaturanController extends Controller
         ]);
 
         // Checkbox yang tidak dicentang tidak dikirim browser, jadi dibaca sebagai false
+        $data['denda_hilang_pakai_harga']  = $request->boolean('denda_hilang_pakai_harga');
         $data['blokir_jika_ada_denda']     = $request->boolean('blokir_jika_ada_denda');
         $data['blokir_jika_ada_terlambat'] = $request->boolean('blokir_jika_ada_terlambat');
 

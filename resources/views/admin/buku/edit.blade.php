@@ -86,7 +86,13 @@
                         </div>
                     </div>
 
-                    <div class="col-12 col-md-8">
+                    <div class="col-12 col-md-4">
+                        <label class="form-label fw-semibold">Harga (Rp)</label>
+                        <input type="number" name="harga" value="{{ old('harga', (int) ($buku->harga ?? 0)) }}" min="0" step="1000" class="form-control">
+                        <div class="form-text">Dipakai sebagai denda jika buku hilang.</div>
+                    </div>
+
+                    <div class="col-12">
                         <label class="form-label fw-semibold">Cover</label>
                         <div class="d-flex flex-wrap align-items-start gap-3">
                             <div class="rounded-3 overflow-hidden position-relative bg-body-secondary flex-shrink-0"

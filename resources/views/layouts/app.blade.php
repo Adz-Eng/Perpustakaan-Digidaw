@@ -74,7 +74,7 @@
     $peran     = $pengguna?->role?->role;
 
     // [label, ikon, url, pola route aktif, peran yang boleh melihat (null = semua)]
-    $menu = [
+    $menuStaf = [
         ['Dashboard',    'bi-house-door-fill',            route('dashboard'),          'dashboard',      null],
         ['Buku',         'bi-book-fill',                  route('buku.index'),         'buku.*',         null],
         ['Penulis',      'bi-person-lines-fill',          route('penulis.index'),      'penulis.*',      null],
@@ -91,6 +91,20 @@
         ['Laporan',      'bi-bar-chart-fill',             route('laporan.index'),      'laporan.*',      ['Admin', 'Petugas']],
         ['Pengaturan',   'bi-gear-fill',                  route('pengaturan.index'),   'pengaturan.*',   ['Admin']],
     ];
+
+    $menuAnggota = [
+        ['Beranda',         'bi-house-door-fill',            route('member.dashboard'),          'member.dashboard',                  null],
+        ['Katalog Buku',    'bi-book-fill',                  route('member.katalog'),            ['member.katalog', 'member.buku'],   null],
+        ['Peminjaman Saya', 'bi-arrow-up-right-square-fill', route('member.peminjaman.index'),   'member.peminjaman.*',              null],
+        ['Denda Saya',      'bi-cash-coin',                  route('member.denda'),              'member.denda',                      null],
+        ['E-Book',          'bi-tablet-fill',                route('member.ebook'),              'member.ebook*',                     null],
+        ['Profil Saya',     'bi-person-circle',              route('member.profil'),             'member.profil*',                    null],
+    ];
+
+    $anggotaLogin = $peran === 'Anggota';
+    $menu         = $anggotaLogin ? $menuAnggota : $menuStaf;
+    $urlProfil    = $anggotaLogin ? route('member.profil') : route('profile.edit');
+    $urlCari      = $anggotaLogin ? route('member.katalog') : route('buku.index');
 @endphp
 
 <div class="d-flex">
@@ -107,7 +121,7 @@
         <nav class="sidebar-nav nav flex-column flex-nowrap gap-1 px-3 pt-2 pb-2">
             @foreach ($menu as [$label, $icon, $url, $pola, $boleh])
                 @continue($boleh && ! in_array($peran, $boleh, true))
-                <a href="{{ $url }}" class="nav-link {{ request()->routeIs($pola) ? 'active' : '' }}">
+                <a href="{{ $url }}" class="nav-link {{ request()->routeIs(...(array) $pola) ? 'active' : '' }}">
                     <i class="bi {{ $icon }}"></i> {{ $label }}
                 </a>
             @endforeach
@@ -120,7 +134,7 @@
                 <i class="bi bi-chevron-down small"></i>
             </button>
             <ul class="dropdown-menu w-100">
-                <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="bi bi-person me-2"></i>Profil</a></li>
+                <li><a class="dropdown-item" href="{{ $urlProfil }}"><i class="bi bi-person me-2"></i>Profil</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li>
                     <form method="POST" action="{{ route('logout') }}" data-no-loading>
@@ -140,7 +154,7 @@
                 <i class="bi bi-list fs-5"></i>
             </button>
 
-            <form action="{{ route('buku.index') }}" method="GET" class="search-pill order-3 order-md-2" role="search">
+            <form action="{{ $urlCari }}" method="GET" class="search-pill order-3 order-md-2" role="search">
                 <i class="bi bi-search text-secondary"></i>
                 <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari buku (judul, ISBN, penulis)..." aria-label="Cari buku">
             </form>
@@ -164,7 +178,7 @@
                         <i class="bi bi-chevron-down small"></i>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="{{ route('profile.edit') }}">Profil</a></li>
+                        <li><a class="dropdown-item" href="{{ $urlProfil }}">Profil</a></li>
                         <li>
                             <form method="POST" action="{{ route('logout') }}" data-no-loading>
                                 @csrf
@@ -233,15 +247,63 @@
         // Tombol "kembali" browser bisa memulihkan halaman dari cache dalam keadaan loading
         window.addEventListener('pageshow', function (e) { if (e.persisted) pulihkan(); });
 
+        function warna(nada) {
+            return { danger: '#dc3545', success: '#198754', primary: '#2b5cb8' }[nada] || '#2b5cb8';
+        }
+
+        // Dialog konfirmasi SweetAlert untuk form/tombol ber-atribut data-confirm
+        function konfirmasi(form, pemicu, lanjut) {
+            const sumber = (pemicu && pemicu.dataset.confirm) ? pemicu : form;
+            const spoof = form.querySelector('input[name="_method"]');
+            const hapus = spoof && spoof.value.toUpperCase() === 'DELETE';
+            const nada = sumber.dataset.confirmTone || (hapus ? 'danger' : 'primary');
+            const teksBawaan = hapus ? 'Data yang dihapus tidak dapat dikembalikan.' : '';
+
+            Swal.fire({
+                icon: nada === 'success' ? 'question' : 'warning',
+                title: sumber.dataset.confirm,
+                text: sumber.dataset.confirmText || teksBawaan,
+                showCancelButton: true,
+                confirmButtonText: sumber.dataset.confirmOk || (hapus ? 'Ya, hapus' : 'Ya, lanjutkan'),
+                cancelButtonText: 'Batal',
+                confirmButtonColor: warna(nada),
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true,
+                focusCancel: hapus,
+                allowOutsideClick: false
+            }).then(function (hasil) {
+                if (hasil.isConfirmed) lanjut();
+            });
+        }
+
         document.addEventListener('submit', function (e) {
             const f = e.target;
             if (!(f instanceof HTMLFormElement)) return;
             if ((f.getAttribute('method') || '').toLowerCase() !== 'post') return;
             if (f.hasAttribute('data-no-loading')) return;
-            if (e.defaultPrevented) return; // misalnya dibatalkan lewat dialog konfirmasi
+            if (e.defaultPrevented) return;
 
             if (sedangKirim) { e.preventDefault(); return; } // klik berulang diabaikan
 
+            // Langkah 1: minta konfirmasi dulu bila form/tombol meminta
+            const pemicu = e.submitter || null;
+            const perluKonfirmasi = (pemicu && pemicu.dataset.confirm) || f.dataset.confirm;
+
+            if (perluKonfirmasi && !f.__terkonfirmasi) {
+                e.preventDefault();
+                if (Swal.isVisible()) return;
+                konfirmasi(f, pemicu, function () {
+                    f.__terkonfirmasi = true;
+                    try {
+                        if (f.requestSubmit) f.requestSubmit(pemicu || undefined); else f.submit();
+                    } finally {
+                        f.__terkonfirmasi = false; // event submit dikirim sinkron, jadi aman direset
+                    }
+                });
+                return;
+            }
+
+            // Langkah 2: kirim dengan SweetAlert loading
             sedangKirim = true;
 
             const spoof = f.querySelector('input[name="_method"]');

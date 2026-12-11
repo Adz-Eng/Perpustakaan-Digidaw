@@ -93,6 +93,7 @@ class BookController extends Controller
             'bahasa'         => ['nullable', 'string', 'max:50'],
             'edisi'          => ['nullable', 'string', 'max:100'],
             'sinopsis'       => ['nullable', 'string'],
+            'harga'          => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
             'total_stok'     => ['required', 'integer', 'min:1', 'max:500'],
             'rak_id'         => ['required', 'integer', 'exists:' . self::T_RAK . ',id'],
             'cover_image'    => ['required', 'image', 'max:2048'],
@@ -113,6 +114,7 @@ class BookController extends Controller
                     'tahun_terbit'   => $data['tahun_terbit'],
                     'sinopsis'       => $data['sinopsis'] ?? null,
                     'cover_image'    => $path,
+                    'harga'          => $data['harga'] ?? 0,
                     'penerbit_id'    => $data['penerbit_id'],
                     'total_stok'     => $data['total_stok'],
                     'stok_tersedia'  => $data['total_stok'],
@@ -213,6 +215,7 @@ class BookController extends Controller
             'bahasa'         => ['nullable', 'string', 'max:50'],
             'edisi'          => ['nullable', 'string', 'max:100'],
             'sinopsis'       => ['nullable', 'string'],
+            'harga'          => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
             'cover_image'    => ['nullable', 'image', 'max:2048'],
         ]);
 
@@ -231,6 +234,7 @@ class BookController extends Controller
                     'tahun_terbit'   => $data['tahun_terbit'],
                     'sinopsis'       => $data['sinopsis'] ?? null,
                     'penerbit_id'    => $data['penerbit_id'],
+                    'harga'          => $data['harga'] ?? 0,
                     'updated_at'     => now(),
                 ];
 
