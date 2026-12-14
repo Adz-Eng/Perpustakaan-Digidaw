@@ -13,17 +13,17 @@ return new class extends Migration
     {
         Schema::create('books', function (Blueprint $table) {
             $table->id();
-            $table->string('isbn', 13)->unique();
+            $table->string('isbn', 13)->unique()->nullable();
             $table->string('judul', 100);
             $table->integer('jumlah_halaman');
             $table->string('bahasa', 50)->nullable();
             $table->string('edisi', 100)->nullable();
             $table->year('tahun_terbit');
             $table->text('sinopsis')->nullable();
-            $table->string('cover_image');
+            $table->string('cover_image')->nullable();
             $table->foreignId('penerbit_id')->constrained('publishers')->restrictOnDelete()->cascadeOnUpdate();
-            $table->integer('total_stok');
-            $table->integer('stok_tersedia');
+            $table->integer('total_stok')->nullable();
+            $table->integer('stok_tersedia')->nullable();
             $table->integer('harga');
             $table->timestamps();
             $table->softDeletes();

@@ -26,16 +26,25 @@ class BookController extends Controller
         $kategori = $request->kategori;
 
         $buku = DB::table(self::T_BUKU . ' as b')
+            ->leftJoin(self::T_PENERBIT . ' as pb', 'pb.id', '=', 'b.penerbit_id')
             ->whereNull('b.deleted_at')
             ->select(
                 'b.id',
+                'b.isbn',
                 'b.judul',
                 'b.cover_image',
+                'b.total_stok',
                 'b.stok_tersedia',
+                'b.harga',
+                'pb.nama_penerbit',
                 DB::raw('(SELECT GROUP_CONCAT(p.nama_penulis SEPARATOR ", ")
                           FROM ' . self::PIVOT_PENULIS . ' bp
                           JOIN ' . self::T_PENULIS . ' p ON p.id = bp.penulis_id
-                          WHERE bp.buku_id = b.id AND p.deleted_at IS NULL) as penulis')
+                          WHERE bp.buku_id = b.id AND p.deleted_at IS NULL) as penulis'),
+                DB::raw('(SELECT GROUP_CONCAT(k.nama_kategori SEPARATOR ", ")
+                          FROM ' . self::PIVOT_KATEGORI . ' bk
+                          JOIN ' . self::T_KATEGORI . ' k ON k.id = bk.kategori_id
+                          WHERE bk.buku_id = b.id AND k.deleted_at IS NULL) as kategori')
             )
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
@@ -59,7 +68,7 @@ class BookController extends Controller
                 });
             })
             ->orderBy('b.judul')
-            ->paginate(12)
+            ->paginate(10)
             ->withQueryString();
 
         $daftarKategori = DB::table(self::T_KATEGORI)
@@ -75,8 +84,9 @@ class BookController extends Controller
         $daftarPenerbit = DB::table(self::T_PENERBIT)->whereNull('deleted_at')->orderBy('nama_penerbit')->get();
         $daftarKategori = DB::table(self::T_KATEGORI)->whereNull('deleted_at')->orderBy('nama_kategori')->get();
         $daftarRak      = DB::table(self::T_RAK)->whereNull('deleted_at')->orderBy('nama_rak')->get();
+        $daftarPenulis  = DB::table(self::T_PENULIS)->whereNull('deleted_at')->orderBy('nama_penulis')->get();
 
-        return view('admin.buku.create', compact('daftarPenerbit', 'daftarKategori', 'daftarRak'));
+        return view('admin.buku.create', compact('daftarPenerbit', 'daftarKategori', 'daftarRak', 'daftarPenulis'));
     }
 
     public function store(Request $request)
@@ -84,7 +94,8 @@ class BookController extends Controller
         $data = $request->validate([
             'isbn'           => ['required', 'string', 'max:13', 'unique:' . self::T_BUKU . ',isbn'],
             'judul'          => ['required', 'string', 'max:100'],
-            'penulis'        => ['required', 'string', 'max:255'],
+            'penulis_id'     => ['required', 'array', 'min:1'],
+            'penulis_id.*'   => ['integer', 'distinct', Rule::exists(self::T_PENULIS, 'id')->whereNull('deleted_at')],
             'penerbit_id'    => ['required', 'integer', 'exists:' . self::T_PENERBIT . ',id'],
             'kategori'       => ['nullable', 'array'],
             'kategori.*'     => ['integer', 'exists:' . self::T_KATEGORI . ',id'],
@@ -93,11 +104,11 @@ class BookController extends Controller
             'bahasa'         => ['nullable', 'string', 'max:50'],
             'edisi'          => ['nullable', 'string', 'max:100'],
             'sinopsis'       => ['nullable', 'string'],
-            'harga'          => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'harga'          => ['required', 'numeric', 'min:0', 'max:9999999999'],
             'total_stok'     => ['required', 'integer', 'min:1', 'max:500'],
             'rak_id'         => ['required', 'integer', 'exists:' . self::T_RAK . ',id'],
             'cover_image'    => ['required', 'image', 'max:2048'],
-        ]);
+        ], $this->pesan(), $this->atribut());
 
         $path = $request->file('cover_image')->store('covers', 'public');
 
@@ -114,7 +125,7 @@ class BookController extends Controller
                     'tahun_terbit'   => $data['tahun_terbit'],
                     'sinopsis'       => $data['sinopsis'] ?? null,
                     'cover_image'    => $path,
-                    'harga'          => $data['harga'] ?? 0,
+                    'harga'          => $data['harga'],
                     'penerbit_id'    => $data['penerbit_id'],
                     'total_stok'     => $data['total_stok'],
                     'stok_tersedia'  => $data['total_stok'],
@@ -122,7 +133,7 @@ class BookController extends Controller
                     'updated_at'     => $now,
                 ]);
 
-                $this->simpanPenulis($bukuId, $data['penulis']);
+                $this->simpanPenulis($bukuId, $data['penulis_id']);
                 $this->simpanKategori($bukuId, $data['kategori'] ?? []);
 
                 // Satu eksemplar per stok, supaya bisa dipinjam dan muncul di statistik
@@ -184,19 +195,16 @@ class BookController extends Controller
     {
         $buku = $this->cariBuku($id);
 
-        $penulis = DB::table(self::PIVOT_PENULIS . ' as bp')
-            ->join(self::T_PENULIS . ' as p', 'p.id', '=', 'bp.penulis_id')
-            ->where('bp.buku_id', $id)
-            ->whereNull('p.deleted_at')
-            ->pluck('p.nama_penulis')
-            ->join(', ');
+        $penulisDipilih = DB::table(self::PIVOT_PENULIS)->where('buku_id', $id)->pluck('penulis_id')->all();
 
         $kategoriDipilih = DB::table(self::PIVOT_KATEGORI)->where('buku_id', $id)->pluck('kategori_id')->all();
 
         $daftarPenerbit = DB::table(self::T_PENERBIT)->whereNull('deleted_at')->orderBy('nama_penerbit')->get();
         $daftarKategori = DB::table(self::T_KATEGORI)->whereNull('deleted_at')->orderBy('nama_kategori')->get();
 
-        return view('admin.buku.edit', compact('buku', 'penulis', 'kategoriDipilih', 'daftarPenerbit', 'daftarKategori'));
+        $daftarPenulis = DB::table(self::T_PENULIS)->whereNull('deleted_at')->orderBy('nama_penulis')->get();
+
+        return view('admin.buku.edit', compact('buku', 'penulisDipilih', 'kategoriDipilih', 'daftarPenerbit', 'daftarKategori', 'daftarPenulis'));
     }
 
     public function update(Request $request, $id)
@@ -206,7 +214,8 @@ class BookController extends Controller
         $data = $request->validate([
             'isbn'           => ['required', 'string', 'max:13', Rule::unique(self::T_BUKU, 'isbn')->ignore($id)],
             'judul'          => ['required', 'string', 'max:100'],
-            'penulis'        => ['required', 'string', 'max:255'],
+            'penulis_id'     => ['required', 'array', 'min:1'],
+            'penulis_id.*'   => ['integer', 'distinct', Rule::exists(self::T_PENULIS, 'id')->whereNull('deleted_at')],
             'penerbit_id'    => ['required', 'integer', 'exists:' . self::T_PENERBIT . ',id'],
             'kategori'       => ['nullable', 'array'],
             'kategori.*'     => ['integer', 'exists:' . self::T_KATEGORI . ',id'],
@@ -215,9 +224,9 @@ class BookController extends Controller
             'bahasa'         => ['nullable', 'string', 'max:50'],
             'edisi'          => ['nullable', 'string', 'max:100'],
             'sinopsis'       => ['nullable', 'string'],
-            'harga'          => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'harga'          => ['required', 'numeric', 'min:0', 'max:9999999999'],
             'cover_image'    => ['nullable', 'image', 'max:2048'],
-        ]);
+        ], $this->pesan(), $this->atribut());
 
         $coverBaru = $request->hasFile('cover_image')
             ? $request->file('cover_image')->store('covers', 'public')
@@ -234,7 +243,7 @@ class BookController extends Controller
                     'tahun_terbit'   => $data['tahun_terbit'],
                     'sinopsis'       => $data['sinopsis'] ?? null,
                     'penerbit_id'    => $data['penerbit_id'],
-                    'harga'          => $data['harga'] ?? 0,
+                    'harga'          => $data['harga'],
                     'updated_at'     => now(),
                 ];
 
@@ -247,7 +256,7 @@ class BookController extends Controller
                 DB::table(self::PIVOT_PENULIS)->where('buku_id', $id)->delete();
                 DB::table(self::PIVOT_KATEGORI)->where('buku_id', $id)->delete();
 
-                $this->simpanPenulis((int) $id, $data['penulis']);
+                $this->simpanPenulis((int) $id, $data['penulis_id']);
                 $this->simpanKategori((int) $id, $data['kategori'] ?? []);
             });
         } catch (\Throwable $e) {
@@ -318,21 +327,10 @@ class BookController extends Controller
         return $buku;
     }
 
-    /** Penulis dipisahkan koma; dibuat baru jika belum ada. */
-    private function simpanPenulis(int $bukuId, string $daftar): void
+    /** Menyimpan penulis yang dipilih dari tabel authors (boleh lebih dari satu). */
+    private function simpanPenulis(int $bukuId, array $penulisIds): void
     {
-        $now = now();
-
-        $nama = collect(explode(',', $daftar))->map(fn ($n) => trim($n))->filter()->unique();
-
-        foreach ($nama as $n) {
-            $penulisId = DB::table(self::T_PENULIS)->where('nama_penulis', $n)->whereNull('deleted_at')->value('id')
-                ?? DB::table(self::T_PENULIS)->insertGetId([
-                    'nama_penulis' => $n,
-                    'created_at'   => $now,
-                    'updated_at'   => $now,
-                ]);
-
+        foreach (array_unique($penulisIds) as $penulisId) {
             DB::table(self::PIVOT_PENULIS)->insert(['buku_id' => $bukuId, 'penulis_id' => $penulisId]);
         }
     }
@@ -342,5 +340,47 @@ class BookController extends Controller
         foreach (array_unique($kategoriIds) as $kategoriId) {
             DB::table(self::PIVOT_KATEGORI)->insert(['buku_id' => $bukuId, 'kategori_id' => $kategoriId]);
         }
+    }
+
+    private function pesan(): array
+    {
+        return [
+            'required'           => ':attribute wajib diisi.',
+            'penulis_id.required' => 'Pilih minimal satu penulis.',
+            'penulis_id.min'      => 'Pilih minimal satu penulis.',
+            'penulis_id.*.exists' => 'Penulis yang dipilih tidak valid.',
+            'penulis_id.*.distinct' => 'Penulis tidak boleh dipilih dua kali.',
+            'isbn.unique'         => 'ISBN sudah terdaftar.',
+            'isbn.max'            => 'ISBN maksimal 13 karakter.',
+            'judul.max'           => 'Judul maksimal 100 karakter.',
+            'integer'             => ':attribute harus berupa bilangan bulat.',
+            'numeric'             => ':attribute harus berupa angka.',
+            'min'                 => ':attribute minimal :min.',
+            'max'                 => ':attribute maksimal :max.',
+            'between'             => ':attribute harus antara :min dan :max.',
+            'image'               => ':attribute harus berupa gambar (JPG/PNG).',
+            'cover_image.max'     => 'Ukuran cover maksimal 2 MB.',
+            'exists'              => ':attribute yang dipilih tidak valid.',
+        ];
+    }
+
+    private function atribut(): array
+    {
+        return [
+            'isbn'           => 'ISBN',
+            'judul'          => 'Judul',
+            'penulis_id'     => 'Penulis',
+            'penerbit_id'    => 'Penerbit',
+            'kategori'       => 'Kategori',
+            'tahun_terbit'   => 'Tahun terbit',
+            'jumlah_halaman' => 'Jumlah halaman',
+            'bahasa'         => 'Bahasa',
+            'edisi'          => 'Edisi',
+            'sinopsis'       => 'Sinopsis',
+            'harga'          => 'Harga',
+            'total_stok'     => 'Jumlah stok',
+            'rak_id'         => 'Rak',
+            'cover_image'    => 'Cover',
+        ];
     }
 }

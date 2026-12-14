@@ -3,100 +3,104 @@
 @section('title', 'Peminjaman Baru - Perpustakaan Digital')
 
 @section('content')
-    <div class="mb-3">
-        <a href="{{ route('peminjaman.index') }}" class="text-decoration-none small">
-            <i class="bi bi-arrow-left me-1"></i>Kembali ke Peminjaman
-        </a>
+    <div class="form-page form-page-top">
+        <div class="form-wrap" style="--w:1100px">
+            {{-- <div class="mb-3">
+                <a href="{{ route('peminjaman.index') }}" class="text-decoration-none small">
+                    <i class="bi bi-arrow-left me-1"></i>Kembali ke Peminjaman
+                </a>
+            </div> --}}
+
+            <h1 class="h3 fw-bold text-center mb-4"><i class="bi bi-arrow-up-right-square-fill text-primary me-2"></i>Peminjaman Baru</h1>
+
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul class="mb-0 small">
+                        @foreach ($errors->all() as $error) <li>{{ $error }}</li> @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('peminjaman.store') }}" id="formPinjam">
+                @csrf
+
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <div class="card card-soft">
+                            <div class="card-body p-3 p-md-4">
+                                <h6 class="fw-bold mb-3">Data Peminjaman</h6>
+
+                                <div class="mb-3">
+                                    <label for="member_id" class="form-label fw-medium">Anggota <span class="text-danger">*</span></label>
+                                    <select name="member_id" id="member_id" required class="form-select @error('member_id') is-invalid @enderror">
+                                        <option value="">-- Pilih anggota --</option>
+                                        @foreach ($anggota as $a)
+                                            <option value="{{ $a->id }}" data-limit="{{ $a->limit_pinjam }}" data-aktif="{{ $a->aktif }}"
+                                                    @selected((string) old('member_id', $memberDipilih) === (string) $a->id)>
+                                                {{ $a->nama }} ({{ $a->no_kartu_member }})
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <div class="form-text" id="infoKuota">Pilih anggota untuk melihat sisa kuota pinjam.</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="lama_pinjam" class="form-label fw-medium">Lama Pinjam (hari) <span class="text-danger">*</span></label>
+                                    <input type="number" name="lama_pinjam" id="lama_pinjam" min="1" max="{{ $lamaMaks }}" required
+                                           class="form-control @error('lama_pinjam') is-invalid @enderror"
+                                           value="{{ old('lama_pinjam', $lamaBawaan) }}">
+                                    <div class="form-text">Jatuh tempo: <strong id="infoJatuhTempo">-</strong> (maksimal {{ $lamaMaks }} hari)</div>
+                                </div>
+
+                                <div class="mb-0">
+                                    <label class="form-label fw-medium">Tanggal Pinjam</label>
+                                    <div class="form-control bg-body-secondary">{{ now()->format('d M Y') }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="card card-soft">
+                            <div class="card-body p-3 p-md-4">
+                                <h6 class="fw-bold mb-3">Buku yang Dipinjam</h6>
+
+                                <label for="cariEksemplar" class="form-label fw-medium">Cari barcode atau judul</label>
+                                <div class="input-group mb-1">
+                                    <input type="text" id="cariEksemplar" class="form-control" list="daftarEksemplar" autocomplete="off"
+                                           placeholder="Ketik atau scan barcode, lalu pilih">
+                                    <button type="button" class="btn btn-primary" id="btnTambah"><i class="bi bi-plus-lg me-1"></i>Tambah</button>
+                                </div>
+                                <datalist id="daftarEksemplar"></datalist>
+                                <div class="form-text mb-3">Hanya eksemplar berstatus Tersedia dan berkondisi Bagus yang muncul.</div>
+
+                                <div class="table-responsive">
+                                    <table class="table align-middle mb-2">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Judul</th>
+                                                <th class="d-none d-sm-table-cell">Barcode</th>
+                                                <th class="d-none d-md-table-cell">Rak</th>
+                                                <th style="width:50px"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="itemDipilih"></tbody>
+                                    </table>
+                                </div>
+                                <div class="small text-muted"><span id="jumlahDipilih">0</span> buku dipilih</div>
+                                <div id="hiddenInputs"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
+                    <a href="{{ route('peminjaman.index') }}" class="btn btn-outline-secondary">Batal</a>
+                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-lg me-1"></i>Simpan Peminjaman</button>
+                </div>
+            </form>
+        </div>
     </div>
-
-    <h1 class="h3 fw-bold mb-4"><i class="bi bi-arrow-up-right-square-fill text-primary me-2"></i>Peminjaman Baru</h1>
-
-    @if ($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0 small">
-                @foreach ($errors->all() as $error) <li>{{ $error }}</li> @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <form method="POST" action="{{ route('peminjaman.store') }}" id="formPinjam">
-        @csrf
-
-        <div class="row g-4">
-            <div class="col-lg-5">
-                <div class="card card-soft">
-                    <div class="card-body p-3 p-md-4">
-                        <h6 class="fw-bold mb-3">Data Peminjaman</h6>
-
-                        <div class="mb-3">
-                            <label for="member_id" class="form-label fw-medium">Anggota <span class="text-danger">*</span></label>
-                            <select name="member_id" id="member_id" required class="form-select @error('member_id') is-invalid @enderror">
-                                <option value="">-- Pilih anggota --</option>
-                                @foreach ($anggota as $a)
-                                    <option value="{{ $a->id }}" data-limit="{{ $a->limit_pinjam }}" data-aktif="{{ $a->aktif }}"
-                                            @selected((string) old('member_id', $memberDipilih) === (string) $a->id)>
-                                        {{ $a->nama }} ({{ $a->no_kartu_member }})
-                                    </option>
-                                @endforeach
-                            </select>
-                            <div class="form-text" id="infoKuota">Pilih anggota untuk melihat sisa kuota pinjam.</div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="lama_pinjam" class="form-label fw-medium">Lama Pinjam (hari) <span class="text-danger">*</span></label>
-                            <input type="number" name="lama_pinjam" id="lama_pinjam" min="1" max="{{ $lamaMaks }}" required
-                                   class="form-control @error('lama_pinjam') is-invalid @enderror"
-                                   value="{{ old('lama_pinjam', $lamaBawaan) }}">
-                            <div class="form-text">Jatuh tempo: <strong id="infoJatuhTempo">-</strong> (maksimal {{ $lamaMaks }} hari)</div>
-                        </div>
-
-                        <div class="mb-0">
-                            <label class="form-label fw-medium">Tanggal Pinjam</label>
-                            <div class="form-control bg-body-secondary">{{ now()->format('d M Y') }}</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-7">
-                <div class="card card-soft">
-                    <div class="card-body p-3 p-md-4">
-                        <h6 class="fw-bold mb-3">Buku yang Dipinjam</h6>
-
-                        <label for="cariEksemplar" class="form-label fw-medium">Cari barcode atau judul</label>
-                        <div class="input-group mb-1">
-                            <input type="text" id="cariEksemplar" class="form-control" list="daftarEksemplar" autocomplete="off"
-                                   placeholder="Ketik atau scan barcode, lalu pilih">
-                            <button type="button" class="btn btn-primary" id="btnTambah"><i class="bi bi-plus-lg me-1"></i>Tambah</button>
-                        </div>
-                        <datalist id="daftarEksemplar"></datalist>
-                        <div class="form-text mb-3">Hanya eksemplar berstatus Tersedia dan berkondisi Bagus yang muncul.</div>
-
-                        <div class="table-responsive">
-                            <table class="table align-middle mb-2">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>Judul</th>
-                                        <th class="d-none d-sm-table-cell">Barcode</th>
-                                        <th class="d-none d-md-table-cell">Rak</th>
-                                        <th style="width:50px"></th>
-                                    </tr>
-                                </thead>
-                                <tbody id="itemDipilih"></tbody>
-                            </table>
-                        </div>
-                        <div class="small text-muted"><span id="jumlahDipilih">0</span> buku dipilih</div>
-                        <div id="hiddenInputs"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
-            <a href="{{ route('peminjaman.index') }}" class="btn btn-outline-secondary">Batal</a>
-            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-lg me-1"></i>Simpan Peminjaman</button>
-        </div>
-    </form>
 @endsection
 
 @push('scripts')

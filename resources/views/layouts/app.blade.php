@@ -53,6 +53,11 @@
             .pagination { flex-wrap: wrap; justify-content: center; }
         }
 
+        /* ---------- Tata letak form di tengah ---------- */
+        .form-page { min-height: calc(100vh - 150px); display: flex; align-items: center; justify-content: center; padding: .5rem 0 1.5rem; }
+        .form-page-top { align-items: flex-start; min-height: 0; }
+        .form-page > .form-wrap { width: 100%; max-width: var(--w, 640px); }
+
         /* ---------- Cetak ---------- */
         @media print {
             .sidebar, .topbar, .no-print, .btn-close { display: none !important; }
@@ -247,32 +252,24 @@
         // Tombol "kembali" browser bisa memulihkan halaman dari cache dalam keadaan loading
         window.addEventListener('pageshow', function (e) { if (e.persisted) pulihkan(); });
 
-        function warna(nada) {
-            return { danger: '#dc3545', success: '#198754', primary: '#2b5cb8' }[nada] || '#2b5cb8';
-        }
-
         // Dialog konfirmasi SweetAlert untuk form/tombol ber-atribut data-confirm
         function konfirmasi(form, pemicu, lanjut) {
             const sumber = (pemicu && pemicu.dataset.confirm) ? pemicu : form;
             const spoof = form.querySelector('input[name="_method"]');
             const hapus = spoof && spoof.value.toUpperCase() === 'DELETE';
-            const nada = sumber.dataset.confirmTone || (hapus ? 'danger' : 'primary');
-            const teksBawaan = hapus ? 'Data yang dihapus tidak dapat dikembalikan.' : '';
+            const tambahan = sumber.dataset.confirmText || (hapus ? 'Data yang dihapus tidak dapat dikembalikan!' : '');
 
             Swal.fire({
-                icon: nada === 'success' ? 'question' : 'warning',
-                title: sumber.dataset.confirm,
-                text: sumber.dataset.confirmText || teksBawaan,
+                title: 'Apakah Anda yakin?',
+                text: (sumber.dataset.confirm + ' ' + tambahan).trim(),
+                icon: 'warning',
                 showCancelButton: true,
-                confirmButtonText: sumber.dataset.confirmOk || (hapus ? 'Ya, hapus' : 'Ya, lanjutkan'),
-                cancelButtonText: 'Batal',
-                confirmButtonColor: warna(nada),
-                cancelButtonColor: '#6c757d',
-                reverseButtons: true,
-                focusCancel: hapus,
-                allowOutsideClick: false
+                confirmButtonColor: sumber.dataset.confirmTone === 'success' ? '#198754' : '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: sumber.dataset.confirmOk || (hapus ? 'Ya, hapus!' : 'Ya, lanjutkan!'),
+                cancelButtonText: 'Batal'
             }).then(function (hasil) {
-                if (hasil.isConfirmed) lanjut();
+                if (hasil.isConfirmed) lanjut(); // setelah konfirmasi barulah loading ditampilkan
             });
         }
 
