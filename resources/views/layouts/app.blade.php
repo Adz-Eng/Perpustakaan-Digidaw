@@ -85,6 +85,7 @@
         @media (max-width: 575.98px) { .hero { padding: 1.5rem 1.25rem; min-height: 0; } }
         .stat-icon { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
         .card-soft { border: 0; border-radius: 1rem; box-shadow: 0 2px 10px rgba(30, 64, 120, .07); }
+        .card-head { background: linear-gradient(90deg, var(--sb-from), var(--sb-to)); color: #fff; font-weight: 600; padding: .85rem 1.1rem; display: flex; align-items: center; gap: .6rem; border-radius: calc(1rem - 1px) calc(1rem - 1px) 0 0; }
         .chart-box { position: relative; height: 250px; }
         .cover { width: 42px; height: 56px; border-radius: .35rem; background: #c7d7f5; color: #1e40af; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; flex-shrink: 0; }
         .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -129,7 +130,6 @@
         ['Penerbit',     'bi-building-fill',              route('penerbit.index'),     'penerbit.*',     null],
         ['Kategori',     'bi-tags-fill',                  route('kategori.index'),     'kategori.*',     null],
         ['Rak Buku',     'bi-bookshelf',                  route('rak.index'),          'rak.*',          null],
-        ['Eksemplar',    'bi-upc-scan',                   route('eksemplar.index'),    'eksemplar.*',    null],
         ['Anggota',      'bi-people-fill',                route('anggota.index'),      'anggota.*',      ['Admin', 'Petugas']],
         ['Petugas',      'bi-person-badge-fill',          route('petugas.index'),      'petugas.*',      ['Admin']],
         ['Peminjaman',   'bi-arrow-up-right-square-fill', route('peminjaman.index'),   'peminjaman.*',   ['Admin', 'Petugas']],

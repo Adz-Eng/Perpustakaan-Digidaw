@@ -83,10 +83,9 @@ class BookController extends Controller
     {
         $daftarPenerbit = DB::table(self::T_PENERBIT)->whereNull('deleted_at')->orderBy('nama_penerbit')->get();
         $daftarKategori = DB::table(self::T_KATEGORI)->whereNull('deleted_at')->orderBy('nama_kategori')->get();
-        $daftarRak      = DB::table(self::T_RAK)->whereNull('deleted_at')->orderBy('nama_rak')->get();
         $daftarPenulis  = DB::table(self::T_PENULIS)->whereNull('deleted_at')->orderBy('nama_penulis')->get();
 
-        return view('admin.buku.create', compact('daftarPenerbit', 'daftarKategori', 'daftarRak', 'daftarPenulis'));
+        return view('admin.buku.create', compact('daftarPenerbit', 'daftarKategori', 'daftarPenulis'));
     }
 
     public function store(Request $request)
@@ -97,7 +96,7 @@ class BookController extends Controller
             'penulis_id'     => ['required', 'array', 'min:1'],
             'penulis_id.*'   => ['integer', 'distinct', Rule::exists(self::T_PENULIS, 'id')->whereNull('deleted_at')],
             'penerbit_id'    => ['required', 'integer', 'exists:' . self::T_PENERBIT . ',id'],
-            'kategori'       => ['nullable', 'array'],
+            'kategori'       => ['required', 'array', 'min:1'],
             'kategori.*'     => ['integer', 'exists:' . self::T_KATEGORI . ',id'],
             'tahun_terbit'   => ['required', 'integer', 'between:1900,' . date('Y')],
             'jumlah_halaman' => ['required', 'integer', 'min:1'],
@@ -105,15 +104,13 @@ class BookController extends Controller
             'edisi'          => ['nullable', 'string', 'max:100'],
             'sinopsis'       => ['nullable', 'string'],
             'harga'          => ['required', 'numeric', 'min:0', 'max:9999999999'],
-            'total_stok'     => ['required', 'integer', 'min:1', 'max:500'],
-            'rak_id'         => ['required', 'integer', 'exists:' . self::T_RAK . ',id'],
             'cover_image'    => ['required', 'image', 'max:2048'],
         ], $this->pesan(), $this->atribut());
 
         $path = $request->file('cover_image')->store('covers', 'public');
 
         try {
-            DB::transaction(function () use ($data, $path) {
+            $bukuId = DB::transaction(function () use ($data, $path) {
                 $now = now();
 
                 $bukuId = DB::table(self::T_BUKU)->insertGetId([
@@ -127,8 +124,9 @@ class BookController extends Controller
                     'cover_image'    => $path,
                     'harga'          => $data['harga'],
                     'penerbit_id'    => $data['penerbit_id'],
-                    'total_stok'     => $data['total_stok'],
-                    'stok_tersedia'  => $data['total_stok'],
+                    // Stok dihitung dari eksemplar, jadi awalnya 0
+                    'total_stok'     => 0,
+                    'stok_tersedia'  => 0,
                     'created_at'     => $now,
                     'updated_at'     => $now,
                 ]);
@@ -136,25 +134,15 @@ class BookController extends Controller
                 $this->simpanPenulis($bukuId, $data['penulis_id']);
                 $this->simpanKategori($bukuId, $data['kategori'] ?? []);
 
-                // Satu eksemplar per stok, supaya bisa dipinjam dan muncul di statistik
-                $eksemplar = [];
-                for ($i = 1; $i <= $data['total_stok']; $i++) {
-                    $eksemplar[] = [
-                        'buku_id'      => $bukuId,
-                        'rak_id'       => $data['rak_id'],
-                        'kode_barcode' => sprintf('BRC-%s-%03d', $data['isbn'], $i),
-                        'created_at'   => $now,
-                        'updated_at'   => $now,
-                    ];
-                }
-                DB::table(self::T_EKSEMPLAR)->insert($eksemplar);
+                return $bukuId;
             });
         } catch (\Throwable $e) {
             Storage::disk('public')->delete($path); // jangan tinggalkan file yatim
             throw $e;
         }
 
-        return redirect()->route('buku.index')->with('success', 'Buku "' . $data['judul'] . '" berhasil ditambahkan.');
+        return redirect()->to(route('buku.show', $bukuId) . '#eksemplar')
+            ->with('success', 'Buku "' . $data['judul'] . '" berhasil ditambahkan. Tambahkan eksemplar agar buku bisa dipinjam.');
     }
 
     public function show($id)
@@ -217,7 +205,7 @@ class BookController extends Controller
             'penulis_id'     => ['required', 'array', 'min:1'],
             'penulis_id.*'   => ['integer', 'distinct', Rule::exists(self::T_PENULIS, 'id')->whereNull('deleted_at')],
             'penerbit_id'    => ['required', 'integer', 'exists:' . self::T_PENERBIT . ',id'],
-            'kategori'       => ['nullable', 'array'],
+            'kategori'       => ['required', 'array', 'min:1'],
             'kategori.*'     => ['integer', 'exists:' . self::T_KATEGORI . ',id'],
             'tahun_terbit'   => ['required', 'integer', 'between:1900,' . date('Y')],
             'jumlah_halaman' => ['required', 'integer', 'min:1'],
@@ -346,6 +334,8 @@ class BookController extends Controller
     {
         return [
             'required'           => ':attribute wajib diisi.',
+            'kategori.required'   => 'Pilih minimal satu kategori.',
+            'kategori.min'        => 'Pilih minimal satu kategori.',
             'penulis_id.required' => 'Pilih minimal satu penulis.',
             'penulis_id.min'      => 'Pilih minimal satu penulis.',
             'penulis_id.*.exists' => 'Penulis yang dipilih tidak valid.',
@@ -368,7 +358,7 @@ class BookController extends Controller
     {
         return [
             'isbn'           => 'ISBN',
-            'judul'          => 'Judul',
+            'judul'          => 'Judul buku',
             'penulis_id'     => 'Penulis',
             'penerbit_id'    => 'Penerbit',
             'kategori'       => 'Kategori',
@@ -376,10 +366,8 @@ class BookController extends Controller
             'jumlah_halaman' => 'Jumlah halaman',
             'bahasa'         => 'Bahasa',
             'edisi'          => 'Edisi',
-            'sinopsis'       => 'Sinopsis',
-            'harga'          => 'Harga',
-            'total_stok'     => 'Jumlah stok',
-            'rak_id'         => 'Rak',
+            'sinopsis'       => 'Deskripsi buku',
+            'harga'          => 'Harga buku',
             'cover_image'    => 'Cover',
         ];
     }

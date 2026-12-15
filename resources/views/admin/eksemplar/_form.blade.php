@@ -1,24 +1,22 @@
-@php $isEdit = isset($eksemplar); @endphp
+@php
+    $isEdit = isset($eksemplar);
+    $dipinjam = $isEdit && $eksemplar->status === 'Dipinjam';
+    $wajib = '<span class="text-danger" title="Wajib diisi">*</span>';
+@endphp
 
-<form method="POST" action="{{ $isEdit ? route('eksemplar.update', $eksemplar->id) : route('eksemplar.store') }}">
+<form method="POST" action="{{ $isEdit ? route('buku.eksemplar.update', [$buku->id, $eksemplar->id]) : route('buku.eksemplar.store', $buku->id) }}">
     @csrf
     @if ($isEdit) @method('PUT') @endif
 
     <div class="mb-3">
-        <label for="buku_id" class="form-label fw-medium">Buku <span class="text-danger">*</span></label>
-        <select name="buku_id" id="buku_id" required class="form-select @error('buku_id') is-invalid @enderror">
-            <option value="">-- Pilih buku --</option>
-            @foreach ($books as $b)
-                <option value="{{ $b->id }}" @selected((string) old('buku_id', $isEdit ? $eksemplar->buku_id : request('buku_id')) === (string) $b->id)>
-                    {{ $b->judul }} ({{ $b->isbn }})
-                </option>
-            @endforeach
-        </select>
-        @error('buku_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        <label class="form-label fw-medium">Buku</label>
+        <div class="form-control bg-body-secondary">{{ $buku->judul }} <span class="text-muted small">({{ $buku->isbn }})</span></div>
     </div>
 
+    <p class="small text-muted mb-3">Kolom bertanda <span class="text-danger fw-bold">*</span> wajib diisi.</p>
+
     <div class="mb-3">
-        <label for="rak_id" class="form-label fw-medium">Rak <span class="text-danger">*</span></label>
+        <label for="rak_id" class="form-label fw-medium">Rak {!! $wajib !!}</label>
         <select name="rak_id" id="rak_id" required class="form-select @error('rak_id') is-invalid @enderror">
             <option value="">-- Pilih rak --</option>
             @foreach ($daftarRak as $r)
@@ -39,7 +37,7 @@
                    placeholder="{{ $isEdit ? '' : 'Kosongkan untuk dibuat otomatis' }}">
             @error('kode_barcode') <div class="invalid-feedback">{{ $message }}</div> @enderror
             @unless ($isEdit)
-                <div class="form-text">Format otomatis: BRC-{ISBN}-001, 002, dan seterusnya.</div>
+                <div class="form-text">Format otomatis: BRC-{{ $buku->isbn }}-001, 002, dan seterusnya.</div>
             @endunless
         </div>
 
@@ -47,8 +45,7 @@
             <div class="col-12 col-md-4">
                 <label for="jumlah" class="form-label fw-medium">Jumlah</label>
                 <input type="number" name="jumlah" id="jumlah" min="1" max="100"
-                       class="form-control @error('jumlah') is-invalid @enderror"
-                       value="{{ old('jumlah', 1) }}">
+                       class="form-control @error('jumlah') is-invalid @enderror" value="{{ old('jumlah', 1) }}">
                 @error('jumlah') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 <div class="form-text">Hanya berlaku jika barcode otomatis.</div>
             </div>
@@ -57,7 +54,7 @@
 
     <div class="row g-3 mb-4">
         <div class="col-12 col-sm-6">
-            <label for="kondisi_fisik" class="form-label fw-medium">Kondisi Fisik <span class="text-danger">*</span></label>
+            <label for="kondisi_fisik" class="form-label fw-medium">Kondisi Fisik {!! $wajib !!}</label>
             <select name="kondisi_fisik" id="kondisi_fisik" required class="form-select @error('kondisi_fisik') is-invalid @enderror">
                 @foreach ($kondisiList as $k)
                     <option value="{{ $k }}" @selected(old('kondisi_fisik', $isEdit ? $eksemplar->kondisi_fisik : 'Bagus') === $k)>{{ $k }}</option>
@@ -65,19 +62,25 @@
             </select>
             @error('kondisi_fisik') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
+
         <div class="col-12 col-sm-6">
-            <label for="status" class="form-label fw-medium">Status <span class="text-danger">*</span></label>
-            <select name="status" id="status" required class="form-select @error('status') is-invalid @enderror">
-                @foreach ($statusList as $s)
-                    <option value="{{ $s }}" @selected(old('status', $isEdit ? $eksemplar->status : 'Tersedia') === $s)>{{ $s }}</option>
-                @endforeach
-            </select>
-            @error('status') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            <label for="status" class="form-label fw-medium">Status {!! $wajib !!}</label>
+            @if ($dipinjam)
+                <div class="form-control bg-body-secondary">Dipinjam</div>
+                <div class="form-text">Status berubah otomatis saat buku dikembalikan.</div>
+            @else
+                <select name="status" id="status" required class="form-select @error('status') is-invalid @enderror">
+                    @foreach ($statusList as $s)
+                        <option value="{{ $s }}" @selected(old('status', $isEdit ? $eksemplar->status : 'Tersedia') === $s)>{{ $s }}</option>
+                    @endforeach
+                </select>
+                @error('status') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            @endif
         </div>
     </div>
 
     <div class="d-flex flex-wrap gap-2 justify-content-end">
-        <a href="{{ route('eksemplar.index') }}" class="btn btn-outline-secondary">Batal</a>
+        <a href="{{ route('buku.show', $buku->id) }}#eksemplar" class="btn btn-outline-secondary">Batal</a>
         <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-lg me-1"></i>Simpan</button>
     </div>
 </form>

@@ -5,11 +5,11 @@
 @section('content')
     <div class="form-page">
         <div class="form-wrap" style="--w:640px">
-            {{-- <div class="mb-3">
-                <a href="{{ route('eksemplar.index') }}" class="text-decoration-none small">
-                    <i class="bi bi-arrow-left me-1"></i>Kembali ke Eksemplar Buku
+            <div class="mb-3">
+                <a href="{{ route('buku.show', $buku->id) }}#eksemplar" class="text-decoration-none small">
+                    <i class="bi bi-arrow-left me-1"></i>Kembali ke detail buku
                 </a>
-            </div> --}}
+            </div>
 
             <h1 class="h3 fw-bold text-center mb-4"><i class="bi bi-upc-scan text-primary me-2"></i>Tambah Eksemplar</h1>
 

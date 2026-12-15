@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.member')
 
 @section('title', 'Peminjaman Saya - Perpustakaan Digital')
 
@@ -37,8 +37,8 @@
                             @php $telat = $row->status === 'Aktif' && $row->tanggal_jatuh_tempo < $hariIni; @endphp
                             <tr>
                                 <td><a href="{{ route('member.peminjaman.show', $row->id) }}" class="text-decoration-none"><code>{{ $row->kode_transaksi }}</code></a></td>
-                                <td class="d-none d-md-table-cell">{{ \Carbon\Carbon::parse($row->tanggal_pinjam)->format('d M Y') }}</td>
-                                <td class="{{ $telat ? 'text-danger fw-semibold' : '' }}">{{ \Carbon\Carbon::parse($row->tanggal_jatuh_tempo)->format('d M Y') }}</td>
+                                <td class="d-none d-md-table-cell">{{ \App\Support\Sirkulasi::tanggal($row->tanggal_pinjam) }}</td>
+                                <td class="{{ $telat ? 'text-danger fw-semibold' : '' }}">{{ \App\Support\Sirkulasi::tanggal($row->tanggal_jatuh_tempo) }}</td>
                                 <td class="text-center d-none d-sm-table-cell">{{ $row->jumlah_buku }}</td>
                                 <td>
                                     @if ($telat) <span class="badge text-bg-danger">Terlambat</span>

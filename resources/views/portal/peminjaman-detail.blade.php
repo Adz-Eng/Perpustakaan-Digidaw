@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.member')
 
 @section('title', 'Detail Peminjaman - Perpustakaan Digital')
 
@@ -20,11 +20,11 @@
                 <h6 class="fw-bold mb-3">Informasi</h6>
                 <dl class="mb-0">
                     <dt class="small text-muted">Tanggal Pinjam</dt>
-                    <dd>{{ \Carbon\Carbon::parse($peminjaman->tanggal_pinjam)->format('d M Y') }}</dd>
+                    <dd>{{ \App\Support\Sirkulasi::tanggal($peminjaman->tanggal_pinjam) }}</dd>
                     <dt class="small text-muted">Jatuh Tempo</dt>
-                    <dd class="{{ $hariTerlambat > 0 ? 'text-danger fw-semibold' : '' }}">{{ \Carbon\Carbon::parse($peminjaman->tanggal_jatuh_tempo)->format('d M Y') }}</dd>
+                    <dd class="{{ $hariTerlambat > 0 ? 'text-danger fw-semibold' : '' }}">{{ \App\Support\Sirkulasi::tanggal($peminjaman->tanggal_jatuh_tempo) }}</dd>
                     <dt class="small text-muted">Tanggal Kembali</dt>
-                    <dd class="mb-0">{{ $peminjaman->tanggal_kembali ? \Carbon\Carbon::parse($peminjaman->tanggal_kembali)->format('d M Y') : '-' }}</dd>
+                    <dd class="mb-0">{{ $peminjaman->tanggal_kembali ? \App\Support\Sirkulasi::tanggal($peminjaman->tanggal_kembali) : '-' }}</dd>
                 </dl>
             </div></div>
         </div>
