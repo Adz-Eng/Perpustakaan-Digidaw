@@ -65,7 +65,7 @@
                             <th class="d-none d-xl-table-cell">Kategori</th>
                             <th class="text-center">Stok</th>
                             <th class="text-end d-none d-md-table-cell">Harga</th>
-                            <th class="text-end" style="width:140px">Aksi</th>
+                            <th class="text-end" style="width:170px">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -97,6 +97,7 @@
                                 <td class="text-end d-none d-md-table-cell text-nowrap">{{ ($b->harga ?? 0) > 0 ? 'Rp ' . number_format($b->harga, 0, ',', '.') : '-' }}</td>
                                 <td class="text-end text-nowrap">
                                     <a href="{{ route('buku.show', $b->id) }}" class="btn btn-sm btn-outline-secondary" title="Detail"><i class="bi bi-eye"></i></a>
+                                    <a href="{{ route('buku.show', $b->id) }}#eksemplar" class="btn btn-sm btn-outline-success" title="Kelola eksemplar"><i class="bi bi-upc-scan"></i></a>
                                     <a href="{{ route('buku.edit', $b->id) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil-square"></i></a>
                                     <form method="POST" action="{{ route('buku.destroy', $b->id) }}" class="d-inline"
                                           data-confirm="Hapus buku ini?" data-confirm-text="Eksemplar dan e-book milik buku ini juga akan ikut dihapus.">

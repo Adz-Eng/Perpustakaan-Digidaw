@@ -75,16 +75,18 @@ Route::middleware(['auth', PreventDuplicateSubmission::class])->group(function (
         Route::put('/buku/{id}', [BookController::class, 'update'])->name('buku.update');
         Route::delete('/buku/{id}', [BookController::class, 'destroy'])->name('buku.destroy');
 
+        // Eksemplar dikelola dari detail buku: /buku/{buku}/eksemplar/...
+        Route::resource('buku.eksemplar', EksemplarBukuController::class)->except(['index', 'show']);
+
         // Data master: Penulis, Penerbit & Kategori
         Route::resource('penulis', AuthorController::class)->parameters(['penulis' => 'author']);
         Route::resource('penerbit', PublisherController::class)->parameters(['penerbit' => 'publisher']);
         Route::resource('kategori', CategoryController::class)->parameters(['kategori' => 'category']);
 
-        // Rak Buku & Eksemplar Buku
+        // Rak Buku
         Route::resource('rak-buku', RakBukuController::class)
             ->parameters(['rak-buku' => 'rak'])
             ->names('rak');
-        Route::resource('eksemplar', EksemplarBukuController::class);
 
         // E-Book
         Route::get('/ebook/{ebook}/download', [EbookController::class, 'download'])->name('ebook.download');

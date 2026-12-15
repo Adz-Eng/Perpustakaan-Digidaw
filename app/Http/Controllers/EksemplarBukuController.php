@@ -9,50 +9,25 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
+/**
+ * Eksemplar selalu dikelola dari halaman detail sebuah buku:
+ * /buku/{buku}/eksemplar/...  Setiap perubahan otomatis menghitung ulang
+ * total_stok dan stok_tersedia pada buku tersebut.
+ */
 class EksemplarBukuController extends Controller
 {
-    public function index(Request $request)
+    /** Status yang boleh dipilih petugas. "Dipinjam" hanya diatur oleh proses peminjaman. */
+    private const STATUS_FORM = ['Tersedia', 'Perawatan'];
+
+    public function create(Book $buku)
     {
-        $q       = trim((string) $request->input('q'));
-        $rakId   = $request->input('rak');
-        $kondisi = $request->input('kondisi');
-        $status  = $request->input('status');
-
-        $eksemplar = EksemplarBuku::with(['buku', 'rak'])
-            ->when($q !== '', function ($query) use ($q) {
-                $query->where(function ($w) use ($q) {
-                    $w->where('kode_barcode', 'like', "%{$q}%")
-                        ->orWhereHas('buku', function ($b) use ($q) {
-                            $b->where('judul', 'like', "%{$q}%")->orWhere('isbn', 'like', "%{$q}%");
-                        });
-                });
-            })
-            ->when($rakId, fn ($query) => $query->where('rak_id', $rakId))
-            ->when(in_array($kondisi, EksemplarBuku::KONDISI, true), fn ($query) => $query->where('kondisi_fisik', $kondisi))
-            ->when(in_array($status, EksemplarBuku::STATUS, true), fn ($query) => $query->where('status', $status))
-            ->orderBy('kode_barcode')
-            ->paginate(15)
-            ->withQueryString();
-
-        return view('admin.eksemplar.index', [
-            'eksemplar'   => $eksemplar,
-            'daftarRak'   => RakBuku::orderBy('nama_rak')->get(['id', 'nama_rak']),
-            'kondisiList' => EksemplarBuku::KONDISI,
-            'statusList'  => EksemplarBuku::STATUS,
-            'q' => $q, 'rakId' => $rakId, 'kondisi' => $kondisi, 'status' => $status,
-        ]);
+        return view('admin.eksemplar.create', $this->dataForm($buku));
     }
 
-    public function create()
-    {
-        return view('admin.eksemplar.create', $this->dataForm());
-    }
-
-    public function store(Request $request)
+    public function store(Request $request, Book $buku)
     {
         $data = $this->validasi($request);
 
-        $buku = Book::findOrFail($data['buku_id']);
         $jumlah = empty($data['kode_barcode']) ? (int) ($data['jumlah'] ?? 1) : 1;
 
         DB::transaction(function () use ($data, $buku, $jumlah) {
@@ -62,7 +37,7 @@ class EksemplarBukuController extends Controller
 
             foreach ($kodeList as $kode) {
                 EksemplarBuku::create([
-                    'buku_id'       => $data['buku_id'],
+                    'buku_id'       => $buku->id,
                     'rak_id'        => $data['rak_id'],
                     'kode_barcode'  => $kode,
                     'kondisi_fisik' => $data['kondisi_fisik'],
@@ -70,76 +45,76 @@ class EksemplarBukuController extends Controller
                 ]);
             }
 
-            EksemplarBuku::sinkronStok((int) $data['buku_id']);
+            EksemplarBuku::sinkronStok($buku->id);
         });
 
-        return redirect()->route('buku.show', $data['buku_id'])
-            ->with('success', $jumlah . ' eksemplar berhasil ditambahkan.');
+        return $this->kembali($buku)->with('success', $jumlah . ' eksemplar berhasil ditambahkan. Stok buku diperbarui.');
     }
 
-    public function show(EksemplarBuku $eksemplar)
+    public function edit(Book $buku, EksemplarBuku $eksemplar)
     {
-        $eksemplar->load(['buku', 'rak']);
+        $this->pastikanMilikBuku($buku, $eksemplar);
 
-        return view('admin.eksemplar.show', compact('eksemplar'));
+        return view('admin.eksemplar.edit', $this->dataForm($buku) + ['eksemplar' => $eksemplar]);
     }
 
-    public function edit(EksemplarBuku $eksemplar)
+    public function update(Request $request, Book $buku, EksemplarBuku $eksemplar)
     {
-        return view('admin.eksemplar.edit', $this->dataForm() + ['eksemplar' => $eksemplar]);
-    }
+        $this->pastikanMilikBuku($buku, $eksemplar);
 
-    public function update(Request $request, EksemplarBuku $eksemplar)
-    {
-        $data = $this->validasi($request, $eksemplar->id);
+        $dipinjam = $eksemplar->status === 'Dipinjam';
+        $data = $this->validasi($request, $eksemplar->id, $dipinjam);
 
-        $bukuLama = (int) $eksemplar->buku_id;
-
-        DB::transaction(function () use ($eksemplar, $data, $bukuLama) {
+        DB::transaction(function () use ($eksemplar, $data, $buku, $dipinjam) {
             $eksemplar->update([
-                'buku_id'       => $data['buku_id'],
                 'rak_id'        => $data['rak_id'],
                 'kode_barcode'  => $data['kode_barcode'] ?: $eksemplar->kode_barcode,
                 'kondisi_fisik' => $data['kondisi_fisik'],
-                'status'        => $data['status'],
+                // Eksemplar yang sedang dipinjam tidak boleh diubah statusnya dari sini
+                'status'        => $dipinjam ? 'Dipinjam' : $data['status'],
             ]);
 
-            EksemplarBuku::sinkronStok((int) $data['buku_id']);
-            if ($bukuLama !== (int) $data['buku_id']) {
-                EksemplarBuku::sinkronStok($bukuLama);
-            }
+            EksemplarBuku::sinkronStok($buku->id);
         });
 
-        return redirect()->route('eksemplar.show', $eksemplar->id)
-            ->with('success', 'Eksemplar berhasil diperbarui.');
+        return $this->kembali($buku)->with('success', 'Eksemplar berhasil diperbarui. Stok buku diperbarui.');
     }
 
-    public function destroy(EksemplarBuku $eksemplar)
+    public function destroy(Book $buku, EksemplarBuku $eksemplar)
     {
+        $this->pastikanMilikBuku($buku, $eksemplar);
+
         if ($eksemplar->status === 'Dipinjam') {
-            return redirect()->route('eksemplar.show', $eksemplar->id)
-                ->with('error', 'Eksemplar yang sedang dipinjam tidak bisa dihapus.');
+            return $this->kembali($buku)->with('error', 'Eksemplar yang sedang dipinjam tidak bisa dihapus.');
         }
 
-        $bukuId = (int) $eksemplar->buku_id;
         $kode = $eksemplar->kode_barcode;
 
-        DB::transaction(function () use ($eksemplar, $bukuId) {
+        DB::transaction(function () use ($eksemplar, $buku) {
             $eksemplar->delete();
-            EksemplarBuku::sinkronStok($bukuId);
+            EksemplarBuku::sinkronStok($buku->id);
         });
 
-        return redirect()->route('eksemplar.index')
-            ->with('success', 'Eksemplar "' . $kode . '" berhasil dihapus.');
+        return $this->kembali($buku)->with('success', 'Eksemplar "' . $kode . '" berhasil dihapus. Stok buku diperbarui.');
     }
 
-    private function dataForm(): array
+    private function kembali(Book $buku)
+    {
+        return redirect()->to(route('buku.show', $buku->id) . '#eksemplar');
+    }
+
+    private function pastikanMilikBuku(Book $buku, EksemplarBuku $eksemplar): void
+    {
+        abort_if((int) $eksemplar->buku_id !== (int) $buku->id, 404);
+    }
+
+    private function dataForm(Book $buku): array
     {
         return [
-            'books'       => Book::orderBy('judul')->get(['id', 'judul', 'isbn']),
+            'buku'        => $buku,
             'daftarRak'   => RakBuku::orderBy('nama_rak')->get(['id', 'nama_rak', 'kode_rak']),
             'kondisiList' => EksemplarBuku::KONDISI,
-            'statusList'  => EksemplarBuku::STATUS,
+            'statusList'  => self::STATUS_FORM,
         ];
     }
 
@@ -148,6 +123,7 @@ class EksemplarBukuController extends Controller
     {
         $prefix = 'BRC-' . $isbn . '-';
 
+        // Termasuk eksemplar yang sudah dihapus, karena kolom barcode bersifat unik
         $terakhir = EksemplarBuku::withTrashed()
             ->where('kode_barcode', 'like', $prefix . '%')
             ->pluck('kode_barcode')
@@ -162,18 +138,20 @@ class EksemplarBukuController extends Controller
         return $hasil;
     }
 
-    private function validasi(Request $request, ?int $ignoreId = null): array
+    private function validasi(Request $request, ?int $ignoreId = null, bool $abaikanStatus = false): array
     {
-        return $request->validate([
-            'buku_id'       => ['required', Rule::exists('books', 'id')->whereNull('deleted_at')],
+        $aturan = [
             'rak_id'        => ['required', Rule::exists('rak_bukus', 'id')->whereNull('deleted_at')],
             'kode_barcode'  => ['nullable', 'string', 'max:100', Rule::unique('eksemplar_bukus', 'kode_barcode')->ignore($ignoreId)],
             'jumlah'        => ['nullable', 'integer', 'min:1', 'max:100'],
             'kondisi_fisik' => ['required', Rule::in(EksemplarBuku::KONDISI)],
-            'status'        => ['required', Rule::in(EksemplarBuku::STATUS)],
-        ], [
-            'buku_id.required'       => 'Buku wajib dipilih.',
-            'buku_id.exists'         => 'Buku yang dipilih tidak valid.',
+        ];
+
+        if (! $abaikanStatus) {
+            $aturan['status'] = ['required', Rule::in(self::STATUS_FORM)];
+        }
+
+        return $request->validate($aturan, [
             'rak_id.required'        => 'Rak wajib dipilih.',
             'rak_id.exists'          => 'Rak yang dipilih tidak valid.',
             'kode_barcode.unique'    => 'Kode barcode sudah dipakai.',
@@ -182,6 +160,7 @@ class EksemplarBukuController extends Controller
             'jumlah.max'             => 'Jumlah maksimal 100 sekali tambah.',
             'kondisi_fisik.required' => 'Kondisi fisik wajib dipilih.',
             'status.required'        => 'Status wajib dipilih.',
+            'status.in'              => 'Status tidak valid.',
         ]);
     }
 }

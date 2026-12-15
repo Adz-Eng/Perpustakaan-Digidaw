@@ -65,6 +65,18 @@ class Sirkulasi
         return $awal . str_pad((string) ($nomor + 1), 3, '0', STR_PAD_LEFT);
     }
 
+    /** Tanggal berbahasa Indonesia, misalnya "11 Des 2026". */
+    public static function tanggal($waktu, string $format = 'd M Y'): string
+    {
+        return Carbon::parse($waktu)->locale('id')->translatedFormat($format);
+    }
+
+    /** Tanggal dan jam, misalnya "27 Nov 2026 • 10:24 WIB". */
+    public static function waktu($waktu): string
+    {
+        return Carbon::parse($waktu)->locale('id')->translatedFormat('d M Y • H:i') . ' WIB';
+    }
+
     public static function rupiah($nilai): string
     {
         return 'Rp ' . number_format((float) $nilai, 0, ',', '.');

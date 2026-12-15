@@ -43,34 +43,119 @@ class PortalAnggotaController extends Controller
             return $p;
         });
 
+        // Satu baris per buku yang sedang dipinjam
+        $barisAktif = $aktif->flatMap(function ($p) {
+            return $p->buku->map(fn ($b) => (object) [
+                'peminjaman_id'  => $p->id,
+                'buku_id'        => $b->buku_id,
+                'judul'          => $b->judul,
+                'tanggal_pinjam' => $p->tanggal_pinjam,
+                'jatuh_tempo'    => $p->tanggal_jatuh_tempo,
+                'terlambat'      => $p->hari_terlambat,
+            ]);
+        })->values();
+
         $itemAktif = Sirkulasi::itemAktif($anggota->id);
-
-        $riwayat = DB::table('peminjamans')
-            ->where('member_id', $anggota->id)
-            ->whereNull('deleted_at')
-            ->where('status', 'Selesai')
-            ->orderByDesc('tanggal_kembali')
-            ->limit(5)
-            ->get(['id', 'kode_transaksi', 'tanggal_pinjam', 'tanggal_kembali']);
-
-        $bukuBaru = DB::table('books')
-            ->whereNull('deleted_at')
-            ->orderByDesc('created_at')
-            ->limit(6)
-            ->get(['id', 'judul', 'cover_image', 'stok_tersedia']);
 
         return view('portal.dashboard', [
             'anggota'     => $anggota,
+            'namaDepan'   => Str::of($anggota->nama)->explode(' ')->first(),
             'aktif'       => $aktif,
+            'barisAktif'  => $barisAktif,
+            'terdekat'    => $aktif->first(),
             'itemAktif'   => $itemAktif,
             'sisaKuota'   => max(0, $anggota->limit_pinjam - $itemAktif),
             'dendaSisa'   => Sirkulasi::dendaBelumLunas($anggota->id),
             'terlambat'   => $aktif->where('hari_terlambat', '>', 0)->count(),
-            'riwayat'     => $riwayat,
-            'bukuBaru'    => $bukuBaru,
+            'rekomendasi' => $this->rekomendasiBuku(),
+            'aktivitas'   => $this->aktivitasTerbaru($anggota->id),
             'blokirDenda' => (bool) config('perpustakaan.blokir_jika_ada_denda'),
             'blokirTelat' => (bool) config('perpustakaan.blokir_jika_ada_terlambat'),
         ]);
+    }
+
+    /** Buku yang paling sering dipinjam (yang baru ditambahkan sebagai pembanding). */
+    private function rekomendasiBuku()
+    {
+        return DB::table('books as b')
+            ->whereNull('b.deleted_at')
+            ->select(
+                'b.id', 'b.judul', 'b.cover_image', 'b.stok_tersedia',
+                DB::raw('(SELECT COUNT(*) FROM detail_peminjamans d
+                          JOIN eksemplar_bukus e ON e.id = d.eksemplar_id
+                          WHERE e.buku_id = b.id AND d.deleted_at IS NULL) as dipinjam'),
+                DB::raw('(SELECT GROUP_CONCAT(p.nama_penulis SEPARATOR ", ")
+                          FROM buku_penulis bp
+                          JOIN authors p ON p.id = bp.penulis_id
+                          WHERE bp.buku_id = b.id AND p.deleted_at IS NULL) as penulis')
+            )
+            ->orderByDesc('dipinjam')
+            ->orderByDesc('b.created_at')
+            ->limit(4)
+            ->get();
+    }
+
+    /** Gabungan peminjaman, pengembalian, dan pembayaran denda milik anggota. */
+    private function aktivitasTerbaru(int $memberId)
+    {
+        $aktivitas = collect();
+
+        $pinjam = DB::table('peminjamans')
+            ->where('member_id', $memberId)->whereNull('deleted_at')
+            ->orderByDesc('created_at')->limit(5)
+            ->get(['id', 'created_at']);
+
+        $judul = DB::table('detail_peminjamans as d')
+            ->join('eksemplar_bukus as e', 'e.id', '=', 'd.eksemplar_id')
+            ->join('books as b', 'b.id', '=', 'e.buku_id')
+            ->whereIn('d.peminjaman_id', $pinjam->pluck('id'))
+            ->whereNull('d.deleted_at')
+            ->orderBy('b.judul')
+            ->get(['d.peminjaman_id', 'b.judul'])
+            ->groupBy('peminjaman_id');
+
+        foreach ($pinjam as $p) {
+            $daftar = $judul[$p->id] ?? collect();
+            $teks = 'Anda meminjam buku ' . ($daftar->first()->judul ?? '-');
+            if ($daftar->count() > 1) {
+                $teks .= ' dan ' . ($daftar->count() - 1) . ' buku lainnya';
+            }
+            $aktivitas->push([
+                'waktu' => Carbon::parse($p->created_at), 'ikon' => 'bi-book-fill', 'warna' => 'primary',
+                'teks'  => $teks, 'url' => route('member.peminjaman.show', $p->id),
+            ]);
+        }
+
+        $kembali = DB::table('pengembalians as pg')
+            ->join('peminjamans as p', 'p.id', '=', 'pg.peminjaman_id')
+            ->where('p.member_id', $memberId)->whereNull('pg.deleted_at')
+            ->orderByDesc('pg.waktu_pengembalian')->limit(5)
+            ->get(['pg.waktu_pengembalian', 'p.id as peminjaman_id']);
+
+        foreach ($kembali as $k) {
+            $aktivitas->push([
+                'waktu' => Carbon::parse($k->waktu_pengembalian), 'ikon' => 'bi-check-circle-fill', 'warna' => 'success',
+                'teks'  => 'Buku berhasil dikembalikan', 'url' => route('member.peminjaman.show', $k->peminjaman_id),
+            ]);
+        }
+
+        $bayar = DB::table('dendas as d')
+            ->join('detail_pengembalians as dg', 'dg.id', '=', 'd.detail_pengembalian_id')
+            ->join('pengembalians as pg', 'pg.id', '=', 'dg.pengembalian_id')
+            ->join('peminjamans as p', 'p.id', '=', 'pg.peminjaman_id')
+            ->where('p.member_id', $memberId)->whereNull('d.deleted_at')->whereNotNull('d.tanggal_bayar')
+            ->orderByDesc('d.tanggal_bayar')->limit(5)
+            ->get(['d.tanggal_bayar', 'd.status_pembayaran']);
+
+        foreach ($bayar as $b) {
+            $aktivitas->push([
+                'waktu' => Carbon::parse($b->tanggal_bayar), 'ikon' => 'bi-info-circle-fill', 'warna' => 'info',
+                'teks'  => $b->status_pembayaran === 'Lunas' ? 'Denda Anda telah dibayar' : 'Pembayaran sebagian denda diterima',
+                'url'   => route('member.denda'),
+            ]);
+        }
+
+        return $aktivitas->sortByDesc('waktu')->take(5)->values();
     }
 
     public function katalog(Request $request)
@@ -100,6 +185,13 @@ class PortalAnggotaController extends Controller
                                 ->join('authors as p', 'p.id', '=', 'bp.penulis_id')
                                 ->whereColumn('bp.buku_id', 'b.id')
                                 ->where('p.nama_penulis', 'like', "%{$q}%");
+                        })
+                        ->orWhereExists(function ($sub) use ($q) {
+                            $sub->select(DB::raw(1))
+                                ->from('buku_kategoris as bk')
+                                ->join('categories as k', 'k.id', '=', 'bk.kategori_id')
+                                ->whereColumn('bk.buku_id', 'b.id')
+                                ->where('k.nama_kategori', 'like', "%{$q}%");
                         });
                 });
             })

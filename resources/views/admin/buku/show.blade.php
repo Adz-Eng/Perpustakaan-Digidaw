@@ -48,9 +48,9 @@
                             <span class="badge text-bg-primary-subtle text-primary-emphasis rounded-pill">{{ $k }}</span>
                         @endforeach
                         @if ($buku->stok_tersedia > 0)
-                            <span class="badge rounded-pill" style="background:#d1fae5;color:#047857">Tersedia: {{ $buku->stok_tersedia }} dari {{ $buku->total_stok }}</span>
+                            <span class="badge rounded-pill" style="background:#d1fae5;color:#047857">Tersedia: {{ $buku->stok_tersedia }} dari {{ $buku->total_stok }} eksemplar</span>
                         @else
-                            <span class="badge rounded-pill text-bg-danger">Stok habis</span>
+                            <span class="badge rounded-pill text-bg-danger">{{ $buku->total_stok > 0 ? "Semua eksemplar dipinjam" : "Belum ada eksemplar" }}</span>
                         @endif
                     </div>
 
@@ -85,11 +85,14 @@
     </div>
 
     {{-- Eksemplar --}}
-    <div class="card card-soft mt-4">
+    <div class="card card-soft mt-4" id="eksemplar">
         <div class="card-body p-3 p-md-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <h6 class="fw-bold mb-0">Eksemplar ({{ $eksemplar->count() }})</h6>
-                <a href="{{ route('eksemplar.create', ['buku_id' => $buku->id]) }}" class="btn btn-sm btn-primary">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-upc-scan text-primary me-1"></i>Eksemplar ({{ $eksemplar->count() }})</h6>
+                    <div class="small text-muted">Stok buku dihitung otomatis dari eksemplar di bawah ini.</div>
+                </div>
+                <a href="{{ route('buku.eksemplar.create', $buku->id) }}" class="btn btn-sm btn-primary">
                     <i class="bi bi-plus-lg me-1"></i>Tambah Eksemplar
                 </a>
             </div>
@@ -98,26 +101,33 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
+                            <th style="width:50px">No</th>
                             <th>Barcode</th>
                             <th>Rak</th>
                             <th>Kondisi</th>
                             <th>Status</th>
-                            <th class="text-end">Aksi</th>
+                            <th class="text-end" style="width:110px">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($eksemplar as $e)
                             <tr>
+                                <td>{{ $loop->iteration }}</td>
                                 <td><code>{{ $e->kode_barcode }}</code></td>
                                 <td>{{ $e->nama_rak }}</td>
                                 <td><span class="badge text-bg-{{ ['Bagus' => 'success', 'Rusak' => 'warning', 'Hilang' => 'danger'][$e->kondisi_fisik] ?? 'secondary' }}">{{ $e->kondisi_fisik }}</span></td>
                                 <td><span class="badge text-bg-{{ ['Tersedia' => 'success', 'Dipinjam' => 'primary', 'Perawatan' => 'warning'][$e->status] ?? 'secondary' }}">{{ $e->status }}</span></td>
-                                <td class="text-end">
-                                    <a href="{{ route('eksemplar.show', $e->id) }}" class="btn btn-sm btn-outline-secondary" title="Detail"><i class="bi bi-eye"></i></a>
+                                <td class="text-end text-nowrap">
+                                    <a href="{{ route('buku.eksemplar.edit', [$buku->id, $e->id]) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil-square"></i></a>
+                                    <form method="POST" action="{{ route('buku.eksemplar.destroy', [$buku->id, $e->id]) }}" class="d-inline"
+                                          data-confirm="Hapus eksemplar {{ $e->kode_barcode }}?" data-confirm-text="Stok buku akan diperbarui.">
+                                        @csrf @method('DELETE')
+                                        <button class="btn btn-sm btn-outline-danger" title="Hapus" @disabled($e->status === 'Dipinjam')><i class="bi bi-trash"></i></button>
+                                    </form>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="text-center text-muted py-4">Belum ada eksemplar.</td></tr>
+                            <tr><td colspan="6" class="text-center text-muted py-4">Belum ada eksemplar. Tambahkan eksemplar agar buku ini bisa dipinjam.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

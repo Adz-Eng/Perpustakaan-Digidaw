@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.member')
 
 @section('title', 'Katalog Buku - Perpustakaan Digital')
 
@@ -28,7 +28,7 @@
                     <label for="filterQ" class="form-label small fw-semibold text-muted mb-1">Cari buku</label>
                     <div class="input-group">
                         <span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span>
-                        <input type="text" id="filterQ" name="q" value="{{ $q }}" class="form-control" placeholder="Judul, ISBN, atau penulis">
+                        <input type="text" id="filterQ" name="q" value="{{ $q }}" class="form-control" placeholder="Judul, ISBN, penulis, atau kategori">
                     </div>
                 </div>
                 <div class="col-12 col-sm-6 col-md-4 col-lg-3">

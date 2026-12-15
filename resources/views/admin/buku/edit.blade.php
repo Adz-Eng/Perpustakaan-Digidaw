@@ -4,14 +4,26 @@
 
 @section('content')
     <div class="form-page form-page-top">
-        <div class="form-wrap" style="--w:1000px">
-            {{-- <a href="{{ route('buku.show', $buku->id) }}" class="text-decoration-none small">
-                <i class="bi bi-arrow-left me-1"></i>Kembali ke detail buku
-            </a> --}}
+        <div class="form-wrap" style="--w:1200px">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h1 class="h3 fw-bold mb-0"><i class="bi bi-pencil-square text-primary me-2"></i>Edit Buku</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" class="text-decoration-none"><i class="bi bi-house-door-fill me-1"></i>Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route('buku.index') }}" class="text-decoration-none">Data Buku</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Edit Buku</li>
+                    </ol>
+                </nav>
+            </div>
 
-            <h1 class="h3 fw-bold text-center mt-2 mb-3">
-                <i class="bi bi-pencil-square text-primary me-2"></i>Edit Buku
-            </h1>
+            <div class="alert alert-primary d-flex align-items-center gap-2 py-2">
+                <i class="bi bi-info-circle-fill"></i>
+                <div>
+                    Stok saat ini: <strong>{{ $buku->stok_tersedia }}</strong> tersedia dari <strong>{{ $buku->total_stok }}</strong> eksemplar.
+                    Stok dihitung otomatis dari data eksemplar, kelola di
+                    <a href="{{ route('buku.show', $buku->id) }}#eksemplar" class="alert-link">detail buku</a>.
+                </div>
+            </div>
 
             @if ($errors->any())
                 <div class="alert alert-danger">
@@ -23,11 +35,7 @@
                 </div>
             @endif
 
-            <div class="card card-soft">
-                <div class="card-body p-3 p-md-4">
-                    @include('admin.buku._form')
-                </div>
-            </div>
+            @include('admin.buku._form')
         </div>
     </div>
 @endsection

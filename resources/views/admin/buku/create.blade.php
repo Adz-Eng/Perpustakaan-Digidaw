@@ -4,14 +4,22 @@
 
 @section('content')
     <div class="form-page form-page-top">
-        <div class="form-wrap" style="--w:1000px">
-            {{-- <a href="{{ route('buku.index') }}" class="text-decoration-none small">
-                <i class="bi bi-arrow-left me-1"></i>Kembali ke data buku
-            </a> --}}
+        <div class="form-wrap" style="--w:1200px">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h1 class="h3 fw-bold mb-0"><i class="bi bi-journal-plus text-primary me-2"></i>Tambah Buku</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" class="text-decoration-none"><i class="bi bi-house-door-fill me-1"></i>Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route('buku.index') }}" class="text-decoration-none">Data Buku</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Tambah Buku</li>
+                    </ol>
+                </nav>
+            </div>
 
-            <h1 class="h3 fw-bold text-center mt-2 mb-3">
-                <i class="bi bi-plus-circle text-primary me-2"></i>Tambah Buku
-            </h1>
+            <div class="alert alert-primary d-flex align-items-center gap-2 py-2">
+                <i class="bi bi-info-circle-fill"></i>
+                <div>Lengkapi informasi buku dengan detail yang benar. Eksemplar (stok) ditambahkan setelah buku disimpan, di halaman detail buku.</div>
+            </div>
 
             @if ($errors->any())
                 <div class="alert alert-danger">
@@ -23,11 +31,7 @@
                 </div>
             @endif
 
-            <div class="card card-soft">
-                <div class="card-body p-3 p-md-4">
-                    @include('admin.buku._form')
-                </div>
-            </div>
+            @include('admin.buku._form')
         </div>
     </div>
 @endsection

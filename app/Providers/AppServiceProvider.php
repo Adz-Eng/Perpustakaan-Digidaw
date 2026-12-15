@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Models\Pengaturan;
+use App\View\Composers\MemberNavComposer;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
+
+        // Notifikasi lonceng pada navbar atas layout anggota
+        View::composer('layouts.member', MemberNavComposer::class);
 
         // Pengaturan dari halaman admin menimpa nilai bawaan di config/perpustakaan.php
         try {
