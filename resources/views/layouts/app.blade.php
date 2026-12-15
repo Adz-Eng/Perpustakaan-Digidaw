@@ -17,8 +17,8 @@
         /* ---------- Sidebar ---------- */
         .sidebar { width: 260px; max-width: 85vw; background: linear-gradient(180deg, var(--sb-from), var(--sb-to)); color: #fff; }
         @media (min-width: 992px) { .sidebar { position: sticky; top: 0; height: 100vh; flex-shrink: 0; } }
-        .sidebar .brand { height: 76px; padding: 0 1.25rem; display: flex; align-items: center; gap: .75rem; flex-shrink: 0; }
-        .sidebar .brand i { font-size: 2.1rem; }
+        .sidebar .brand { height: 70px; padding: 0 1.25rem; display: flex; align-items: center; gap: .75rem; flex-shrink: 0; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+        .sidebar .brand i { font-size: 2rem; }
         .sidebar .brand span { font-weight: 700; line-height: 1.15; }
         .sidebar .sidebar-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .3) transparent; }
         .sidebar .nav-link { color: #d3e2ff; border-radius: .6rem; padding: .6rem .9rem; font-weight: 500; display: flex; align-items: center; gap: .75rem; }
@@ -26,13 +26,57 @@
         .sidebar .nav-link:hover { background: rgba(255, 255, 255, .08); color: #fff; }
         .sidebar .nav-link.active { background: #2b5cb8; color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
         .sidebar .user-card { background: rgba(255, 255, 255, .1); border-radius: .75rem; padding: .6rem .8rem; color: #fff; width: 100%; border: 0; text-align: left; }
-        .avatar { width: 38px; height: 38px; border-radius: 50%; background: #dbeafe; color: #1e40af; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .avatar { width: 36px; height: 36px; border-radius: 50%; background: #dbeafe; color: #1e40af; font-weight: 700; font-size: .9rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-        /* ---------- Topbar ---------- */
-        .topbar { position: sticky; top: 0; z-index: 1010; background: rgba(238, 242, 249, .96); backdrop-filter: blur(6px); }
-        .search-pill { background: #dbe5f7; border-radius: 999px; padding: .5rem 1.1rem; display: flex; align-items: center; gap: .6rem; flex: 1 1 100%; min-width: 0; }
-        .search-pill input { background: transparent; border: 0; outline: 0; width: 100%; min-width: 0; font-size: .92rem; }
-        @media (min-width: 768px) { .search-pill { flex: 1 1 auto; max-width: 540px; } }
+        /* ---------- Top Navbar ---------- */
+        .app-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1010;
+            min-height: 70px;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+        }
+        .search-pill {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: .65rem;
+            padding: .45rem .9rem;
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            width: 100%;
+            max-width: 420px;
+            transition: border-color .15s, background-color .15s;
+        }
+        .search-pill:focus-within {
+            background: #ffffff;
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+        }
+        .search-pill input { background: transparent; border: 0; outline: 0; width: 100%; min-width: 0; font-size: .9rem; }
+        .navbar-icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: .6rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            transition: background-color .15s, color .15s;
+        }
+        .navbar-icon-btn:hover { background: #eff6ff; color: #1d4ed8; }
+        .navbar-profile-btn {
+            padding: .3rem .65rem .3rem .35rem;
+            border-radius: 999px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            transition: background-color .15s;
+        }
+        .navbar-profile-btn:hover { background: #f1f5f9; }
 
         /* ---------- Komponen ---------- */
         .hero { border-radius: 1rem; color: #fff; padding: 2.2rem 2.4rem; min-height: 210px; display: flex; flex-direction: column; justify-content: center;
@@ -53,14 +97,14 @@
             .pagination { flex-wrap: wrap; justify-content: center; }
         }
 
-        /* ---------- Tata letak form di tengah ---------- */
+        /* ---------- Tata letak form ---------- */
         .form-page { min-height: calc(100vh - 150px); display: flex; align-items: center; justify-content: center; padding: .5rem 0 1.5rem; }
         .form-page-top { align-items: flex-start; min-height: 0; }
         .form-page > .form-wrap { width: 100%; max-width: var(--w, 640px); }
 
         /* ---------- Cetak ---------- */
         @media print {
-            .sidebar, .topbar, .no-print, .btn-close { display: none !important; }
+            .sidebar, .app-navbar, .no-print, .btn-close { display: none !important; }
             body { background: #fff !important; }
             main { padding: 0 !important; }
             .card-soft { box-shadow: none !important; border: 1px solid #dee2e6 !important; }
@@ -78,7 +122,6 @@
     $inisial   = strtoupper(substr($namaUser, 0, 1));
     $peran     = $pengguna?->role?->role;
 
-    // [label, ikon, url, pola route aktif, peran yang boleh melihat (null = semua)]
     $menuStaf = [
         ['Dashboard',    'bi-house-door-fill',            route('dashboard'),          'dashboard',      null],
         ['Buku',         'bi-book-fill',                  route('buku.index'),         'buku.*',         null],
@@ -114,7 +157,7 @@
 
 <div class="d-flex">
 
-    {{-- Sidebar (offcanvas di layar kecil) --}}
+    {{-- Sidebar --}}
     <aside class="sidebar offcanvas-lg offcanvas-start d-flex flex-column" tabindex="-1" id="sidebar" aria-label="Menu utama">
         <div class="brand">
             <i class="bi bi-book-half"></i>
@@ -123,7 +166,7 @@
                     data-bs-target="#sidebar" aria-label="Tutup menu"></button>
         </div>
 
-        <nav class="sidebar-nav nav flex-column flex-nowrap gap-1 px-3 pt-2 pb-2">
+        <nav class="sidebar-nav nav flex-column flex-nowrap gap-1 px-3 pt-3 pb-2">
             @foreach ($menu as [$label, $icon, $url, $pola, $boleh])
                 @continue($boleh && ! in_array($peran, $boleh, true))
                 <a href="{{ $url }}" class="nav-link {{ request()->routeIs(...(array) $pola) ? 'active' : '' }}">
@@ -151,53 +194,95 @@
         </div>
     </aside>
 
-    {{-- Konten --}}
-    <div class="flex-grow-1" style="min-width:0">
-        <header class="topbar d-flex flex-wrap align-items-center gap-2 gap-md-3 px-3 px-lg-4 py-2 py-md-3">
-            <button class="btn btn-light d-lg-none order-1" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
-                    aria-controls="sidebar" aria-label="Buka menu">
-                <i class="bi bi-list fs-5"></i>
-            </button>
+    {{-- Area Konten Utama --}}
+    <div class="flex-grow-1 d-flex flex-column min-vh-100" style="min-width:0">
 
-            <form action="{{ $urlCari }}" method="GET" class="search-pill order-3 order-md-2" role="search">
-                <i class="bi bi-search text-secondary"></i>
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari buku (judul, ISBN, penulis)..." aria-label="Cari buku">
-            </form>
+        {{-- Top Navbar --}}
+        <nav class="navbar app-navbar px-3 px-lg-4 py-2" aria-label="Navigasi atas">
+            <div class="container-fluid px-0 d-flex align-items-center justify-content-between gap-2 gap-md-3">
 
-            <div class="ms-auto order-2 order-md-3 d-flex align-items-center gap-3">
-@if (in_array($peran, ['Admin', 'Petugas'], true))
-                                <a href="{{ route('peminjaman.index') }}" class="position-relative text-secondary fs-5" title="Peminjaman terlambat">
-                    <i class="bi bi-bell-fill"></i>
-                    @if (($notifTerlambat ?? 0) > 0)
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.6rem">
-                            {{ $notifTerlambat > 99 ? '99+' : $notifTerlambat }}
-                        </span>
-                    @endif
-                </a>
-                @endif
+                {{-- Kiri: Tombol Menu Mobile & Pencarian --}}
+                <div class="d-flex align-items-center gap-2 gap-md-3 flex-grow-1" style="min-width:0">
+                    <button class="navbar-icon-btn d-lg-none flex-shrink-0" type="button"
+                            data-bs-toggle="offcanvas" data-bs-target="#sidebar"
+                            aria-controls="sidebar" aria-label="Buka menu">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
 
-                <div class="dropdown">
-                    <a href="#" class="d-flex align-items-center gap-2 text-decoration-none text-dark" data-bs-toggle="dropdown" aria-expanded="false">
-                        <span class="avatar">{{ $inisial }}</span>
-                        <span class="fw-semibold d-none d-sm-inline">{{ $namaDepan }}</span>
-                        <i class="bi bi-chevron-down small"></i>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="{{ $urlProfil }}">Profil</a></li>
-                        <li>
-                            <form method="POST" action="{{ route('logout') }}" data-no-loading>
-                                @csrf
-                                <button type="submit" class="dropdown-item text-danger">Logout</button>
-                            </form>
-                        </li>
-                    </ul>
+                    <form action="{{ $urlCari }}" method="GET" class="search-pill d-none d-sm-flex" role="search">
+                        <i class="bi bi-search text-secondary"></i>
+                        <input type="text" name="q" value="{{ request('q') }}"
+                               placeholder="Cari buku (judul, ISBN, penulis)..." aria-label="Cari buku">
+                    </form>
                 </div>
-            </div>
-        </header>
 
-        <main class="px-3 px-lg-4 pb-4">
+                {{-- Kanan: Notifikasi & Profil Pengguna --}}
+                <div class="d-flex align-items-center gap-2 gap-md-3 flex-shrink-0">
+                    @if (in_array($peran, ['Admin', 'Petugas'], true))
+                        <a href="{{ route('peminjaman.index') }}"
+                           class="navbar-icon-btn position-relative text-decoration-none"
+                           title="Peminjaman terlambat">
+                            <i class="bi bi-bell"></i>
+                            @if (($notifTerlambat ?? 0) > 0)
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.6rem">
+                                    {{ $notifTerlambat > 99 ? '99+' : $notifTerlambat }}
+                                </span>
+                            @endif
+                        </a>
+                    @endif
+
+                    <div class="dropdown">
+                        <a href="#" class="navbar-profile-btn d-flex align-items-center gap-2 text-decoration-none text-dark"
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="avatar">{{ $inisial }}</span>
+                            <div class="d-none d-md-flex flex-column lh-sm text-start pe-1">
+                                <span class="fw-semibold small text-dark">{{ $namaDepan }}</span>
+                                @if ($peran)
+                                    <span class="text-muted" style="font-size: .72rem;">{{ $peran }}</span>
+                                @endif
+                            </div>
+                            <i class="bi bi-chevron-down small text-secondary d-none d-sm-inline"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
+                            <li class="px-3 py-2 border-bottom d-md-none">
+                                <div class="fw-semibold small">{{ $namaUser }}</div>
+                                @if ($peran)
+                                    <div class="text-muted" style="font-size: .75rem;">{{ $peran }}</div>
+                                @endif
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" href="{{ $urlProfil }}">
+                                    <i class="bi bi-person me-2 text-secondary"></i>Profil Saya
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <form method="POST" action="{{ route('logout') }}" data-no-loading>
+                                    @csrf
+                                    <button type="submit" class="dropdown-item py-2 text-danger">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                {{-- Pencarian khusus layar sangat kecil (<576px) --}}
+                <form action="{{ $urlCari }}" method="GET" class="search-pill d-flex d-sm-none w-100 mt-2" role="search">
+                    <i class="bi bi-search text-secondary"></i>
+                    <input type="text" name="q" value="{{ request('q') }}"
+                           placeholder="Cari buku (judul, ISBN, penulis)..." aria-label="Cari buku">
+                </form>
+
+            </div>
+        </nav>
+
+        {{-- Konten Halaman --}}
+        <main class="flex-grow-1 px-3 px-lg-4 pt-4 pb-4">
             @yield('content')
         </main>
+
     </div>
 </div>
 
@@ -248,11 +333,8 @@
         }
 
         document.addEventListener('DOMContentLoaded', isiToken);
-
-        // Tombol "kembali" browser bisa memulihkan halaman dari cache dalam keadaan loading
         window.addEventListener('pageshow', function (e) { if (e.persisted) pulihkan(); });
 
-        // Dialog konfirmasi SweetAlert untuk form/tombol ber-atribut data-confirm
         function konfirmasi(form, pemicu, lanjut) {
             const sumber = (pemicu && pemicu.dataset.confirm) ? pemicu : form;
             const spoof = form.querySelector('input[name="_method"]');
@@ -264,12 +346,12 @@
                 text: (sumber.dataset.confirm + ' ' + tambahan).trim(),
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: sumber.dataset.confirmTone === 'success' ? '#198754' : '#3085d6',
-                cancelButtonColor: '#d33',
+                confirmButtonColor: sumber.dataset.confirmTone === 'success' ? '#198754' : '#d33',
+                cancelButtonColor: '#6c757d',
                 confirmButtonText: sumber.dataset.confirmOk || (hapus ? 'Ya, hapus!' : 'Ya, lanjutkan!'),
                 cancelButtonText: 'Batal'
             }).then(function (hasil) {
-                if (hasil.isConfirmed) lanjut(); // setelah konfirmasi barulah loading ditampilkan
+                if (hasil.isConfirmed) lanjut();
             });
         }
 
@@ -280,9 +362,8 @@
             if (f.hasAttribute('data-no-loading')) return;
             if (e.defaultPrevented) return;
 
-            if (sedangKirim) { e.preventDefault(); return; } // klik berulang diabaikan
+            if (sedangKirim) { e.preventDefault(); return; }
 
-            // Langkah 1: minta konfirmasi dulu bila form/tombol meminta
             const pemicu = e.submitter || null;
             const perluKonfirmasi = (pemicu && pemicu.dataset.confirm) || f.dataset.confirm;
 
@@ -294,13 +375,12 @@
                     try {
                         if (f.requestSubmit) f.requestSubmit(pemicu || undefined); else f.submit();
                     } finally {
-                        f.__terkonfirmasi = false; // event submit dikirim sinkron, jadi aman direset
+                        f.__terkonfirmasi = false;
                     }
                 });
                 return;
             }
 
-            // Langkah 2: kirim dengan SweetAlert loading
             sedangKirim = true;
 
             const spoof = f.querySelector('input[name="_method"]');

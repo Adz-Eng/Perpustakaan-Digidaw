@@ -4,45 +4,57 @@
 
 @section('content')
     <div class="mb-3">
-        <a href="{{ route('kategori.index') }}" class="text-decoration-none small">
+        <a href="{{ route('kategori.index') }}" class="btn btn-sm btn-outline-secondary">
             <i class="bi bi-arrow-left me-1"></i>Kembali ke Data Kategori
         </a>
     </div>
 
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-        <h1 class="h3 fw-bold mb-0"><i class="bi bi-tags-fill text-primary me-2"></i>{{ $category->nama_kategori }}</h1>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">{{ $category->nama_kategori }}</h1>
+            <p class="text-muted small mb-0">Detail kategori dan daftar buku terkait.</p>
+        </div>
+
         <div class="d-flex gap-2">
-            <a href="{{ route('kategori.edit', $category->id) }}" class="btn btn-primary">
+            <a href="{{ route('kategori.edit', $category->id) }}" class="btn btn-primary px-3">
                 <i class="bi bi-pencil-square me-1"></i>Edit
             </a>
-            <form method="POST" action="{{ route('kategori.destroy', $category->id) }}"
+            <form method="POST"
+                  action="{{ route('kategori.destroy', $category->id) }}"
+                  class="d-inline"
                   data-confirm="Hapus kategori ini?">
-                @csrf @method('DELETE')
-                <button class="btn btn-outline-danger" @if ($buku->isNotEmpty()) disabled title="Masih terhubung dengan buku" @endif>
+                @csrf
+                @method('DELETE')
+                <button type="submit"
+                        class="btn btn-outline-danger px-3"
+                        @if ($buku->isNotEmpty()) disabled title="Masih terhubung dengan buku" @endif>
                     <i class="bi bi-trash me-1"></i>Hapus
                 </button>
             </form>
         </div>
     </div>
 
-
     <div class="row g-4">
         <div class="col-lg-4">
             <div class="card card-soft">
-                <div class="card-body">
-                    <h6 class="fw-bold mb-3">Informasi</h6>
-                    <dl class="mb-0">
-                        <dt class="small text-muted">Nama Kategori</dt>
-                        <dd>{{ $category->nama_kategori }}</dd>
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3 pb-2 border-bottom">Informasi Kategori</h6>
+                    <dl class="row mb-0 gy-2 small">
+                        <dt class="col-5 text-muted fw-normal">Nama Kategori</dt>
+                        <dd class="col-7 fw-semibold text-dark mb-0">{{ $category->nama_kategori }}</dd>
 
-                        <dt class="small text-muted">Jumlah Buku</dt>
-                        <dd>{{ $buku->count() }}</dd>
+                        <dt class="col-5 text-muted fw-normal">Jumlah Buku</dt>
+                        <dd class="col-7 mb-0">
+                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-2 py-1">
+                                {{ $buku->count() }} Buku
+                            </span>
+                        </dd>
 
-                        <dt class="small text-muted">Dibuat</dt>
-                        <dd>{{ $category->created_at?->format('d M Y H:i') ?? '-' }}</dd>
+                        <dt class="col-5 text-muted fw-normal">Dibuat</dt>
+                        <dd class="col-7 text-dark mb-0">{{ $category->created_at?->format('d M Y H:i') ?? '-' }}</dd>
 
-                        <dt class="small text-muted">Terakhir diperbarui</dt>
-                        <dd class="mb-0">{{ $category->updated_at?->format('d M Y H:i') ?? '-' }}</dd>
+                        <dt class="col-5 text-muted fw-normal">Diperbarui</dt>
+                        <dd class="col-7 text-dark mb-0">{{ $category->updated_at?->format('d M Y H:i') ?? '-' }}</dd>
                     </dl>
                 </div>
             </div>
@@ -50,28 +62,40 @@
 
         <div class="col-lg-8">
             <div class="card card-soft">
-                <div class="card-body">
-                    <h6 class="fw-bold mb-3">Daftar Buku</h6>
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <h6 class="fw-bold mb-0">Daftar Buku</h6>
+                        <span class="text-muted small">{{ $buku->count() }} judul</span>
+                    </div>
+
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th style="width:60px">No</th>
+                                    <th style="width: 60px;">No</th>
                                     <th>Judul</th>
-                                    <th>ISBN</th>
-                                    <th>Tahun Terbit</th>
+                                    <th style="width: 160px;">ISBN</th>
+                                    <th class="text-center" style="width: 120px;">Tahun Terbit</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @forelse ($buku as $b)
                                     <tr>
-                                        <td>{{ $loop->iteration }}</td>
-                                        <td><a href="{{ route('buku.show', $b->id) }}" class="text-decoration-none">{{ $b->judul }}</a></td>
-                                        <td>{{ $b->isbn }}</td>
-                                        <td>{{ $b->tahun_terbit }}</td>
+                                        <td class="text-muted">{{ $loop->iteration }}</td>
+                                        <td class="fw-semibold">
+                                            <a href="{{ route('buku.show', $b->id) }}" class="text-decoration-none text-dark">
+                                                {{ $b->judul }}
+                                            </a>
+                                        </td>
+                                        <td class="text-muted small">{{ $b->isbn ?? '-' }}</td>
+                                        <td class="text-center">{{ $b->tahun_terbit ?? '-' }}</td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="4" class="text-center text-muted py-4">Belum ada buku.</td></tr>
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-5">
+                                            Belum ada buku yang terhubung dengan kategori ini.
+                                        </td>
+                                    </tr>
                                 @endforelse
                             </tbody>
                         </table>
