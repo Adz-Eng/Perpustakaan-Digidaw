@@ -87,7 +87,7 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td class="d-none d-lg-table-cell"><code>{{ $b->isbn }}</code></td>
+                                <td class="d-none d-lg-table-cell">@if ($b->isbn)<code>{{ $b->isbn }}</code>@else<span class="text-muted">-</span>@endif</td>
                                 <td class="d-none d-xl-table-cell">{{ $b->nama_penerbit ?? '-' }}</td>
                                 <td class="d-none d-xl-table-cell small">{{ $b->kategori ?: '-' }}</td>
                                 <td class="text-center text-nowrap">

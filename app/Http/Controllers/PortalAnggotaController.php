@@ -238,7 +238,7 @@ class PortalAnggotaController extends Controller
 
         $ebooks = DB::table('ebooks')
             ->where('buku_id', $id)->whereNull('deleted_at')
-            ->get(['id', 'format_file', 'ukuran']);
+            ->get(['id', 'format_file', 'ukuran', 'sumber']);
 
         $sedangDipinjam = DB::table('detail_peminjamans as d')
             ->join('peminjamans as p', 'p.id', '=', 'd.peminjaman_id')
@@ -358,7 +358,7 @@ class PortalAnggotaController extends Controller
                 });
             })
             ->orderBy('b.judul')
-            ->select('eb.id', 'eb.format_file', 'eb.ukuran', 'b.id as buku_id', 'b.judul', 'b.cover_image')
+            ->select('eb.id', 'eb.sumber', 'eb.format_file', 'eb.ukuran', 'b.id as buku_id', 'b.judul', 'b.cover_image')
             ->paginate(12)
             ->withQueryString();
 
@@ -374,11 +374,16 @@ class PortalAnggotaController extends Controller
             ->where('eb.id', $id)
             ->whereNull('eb.deleted_at')
             ->whereNull('b.deleted_at')
-            ->first(['eb.file_path', 'eb.format_file', 'b.judul']);
+            ->first(['eb.sumber', 'eb.link_url', 'eb.file_path', 'eb.format_file', 'b.judul']);
 
         abort_if(! $ebook, 404);
 
-        if (! Storage::disk('local')->exists($ebook->file_path)) {
+        // E-book berukuran besar disimpan sebagai tautan
+        if ($ebook->sumber === 'link') {
+            return redirect()->away($ebook->link_url);
+        }
+
+        if (! $ebook->file_path || ! Storage::disk('local')->exists($ebook->file_path)) {
             return back()->with('error', 'File e-book tidak ditemukan. Silakan hubungi petugas perpustakaan.');
         }
 
@@ -387,7 +392,7 @@ class PortalAnggotaController extends Controller
 
     public function profil()
     {
-        return view('portal.profil', ['anggota' => $this->anggota()]);
+        return view('portal.profile', ['anggota' => $this->anggota()]);
     }
 
     public function profilUpdate(Request $request)

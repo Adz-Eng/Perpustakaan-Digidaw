@@ -2,34 +2,56 @@
 
 @section('title', $buku->judul . ' - Perpustakaan Digital')
 
+@push('styles')
+    <style>
+        .cover-fill { position: relative; height: 100%; min-height: 360px; background: #dbe5f7; color: #6b86b8; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; }
+        .cover-fill img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        @media (max-width: 767.98px) { .cover-fill { height: 380px; min-height: 0; } }
+        .fakta { background: #f4f7fd; border-radius: .75rem; padding: .7rem .9rem; height: 100%; }
+        .fakta .label { font-size: .7rem; letter-spacing: .05em; text-transform: uppercase; color: #6b7a99; font-weight: 600; }
+        .fakta .nilai { font-weight: 600; color: #1f2a44; word-break: break-word; }
+        .judul-bagian { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: #6b7a99; font-weight: 700; margin-bottom: .75rem; }
+        .sinopsis { line-height: 1.8; color: #4a5670; max-width: 75ch; white-space: pre-line; }
+    </style>
+@endpush
+
 @section('content')
+    @php
+        $fakta = [
+            ['ISBN',           'bi-upc',                $buku->isbn ?: '-'],
+            ['Penerbit',       'bi-building',           $buku->nama_penerbit ?? '-'],
+            ['Tahun Terbit',   'bi-calendar3',          $buku->tahun_terbit],
+            ['Jumlah Halaman', 'bi-file-earmark-text',  number_format($buku->jumlah_halaman, 0, ',', '.') . ' halaman'],
+            ['Bahasa',         'bi-translate',          $buku->bahasa ?: '-'],
+            ['Edisi',          'bi-journal-bookmark',   $buku->edisi ?: '-'],
+            ['Harga',          'bi-tag',                ($buku->harga ?? 0) > 0 ? 'Rp ' . number_format($buku->harga, 0, ',', '.') : '-'],
+            ['Stok',           'bi-boxes',              ($buku->stok_tersedia ?? 0) . ' tersedia dari ' . ($buku->total_stok ?? 0) . ' eksemplar'],
+        ];
+    @endphp
+
     <a href="{{ route('buku.index') }}" class="text-decoration-none small">
-        <i class="bi bi-arrow-left me-1"></i>Kembali ke katalog
+        <i class="bi bi-arrow-left me-1"></i>Kembali ke data buku
     </a>
 
-    <div class="mt-3"><x-flash /></div>
-
-    <div class="card card-soft">
-        <div class="card-body p-3 p-md-4">
-            <div class="row g-4">
-                <div class="col-8 col-sm-5 col-md-4 col-lg-3 mx-auto mx-md-0">
-                    <div class="rounded-3 overflow-hidden position-relative d-flex align-items-center justify-content-center"
-                         style="aspect-ratio:2/3;background:#dbe5f7;color:#6b86b8;font-size:3rem">
-                        <i class="bi bi-book"></i>
-                        @if ($buku->cover_image)
-                            <img src="{{ route('buku.cover', $buku->id) }}?v={{ substr(md5($buku->cover_image), 0, 8) }}"
-                                 alt="Cover {{ $buku->judul }}"
-                                 class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover"
-                                 onerror="this.style.display='none'">
-                        @endif
-                    </div>
+    <div class="card card-soft overflow-hidden mt-3">
+        <div class="row g-0">
+            {{-- Cover memenuhi tinggi kartu --}}
+            <div class="col-md-4 col-xl-3">
+                <div class="cover-fill">
+                    <i class="bi bi-book"></i>
+                    @if ($buku->cover_image)
+                        <img src="{{ route('buku.cover', $buku->id) }}?v={{ substr(md5($buku->cover_image), 0, 8) }}"
+                             alt="Cover {{ $buku->judul }}" onerror="this.style.display='none'">
+                    @endif
                 </div>
+            </div>
 
-                <div class="col-12 col-md-8 col-lg-9">
-                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+            <div class="col-md-8 col-xl-9">
+                <div class="p-3 p-md-4 p-xl-5">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
                         <div style="min-width:0">
-                            <h1 class="h3 fw-bold mb-1">{{ $buku->judul }}</h1>
-                            <p class="text-muted mb-3">{{ $penulis->isNotEmpty() ? $penulis->join(', ') : 'Penulis tidak diketahui' }}</p>
+                            <h1 class="h3 fw-bold mb-1"><i class="bi bi-book-fill text-primary me-2"></i>{{ $buku->judul }}</h1>
+                            <div class="text-muted"><i class="bi bi-person me-1"></i>{{ $penulis->isNotEmpty() ? $penulis->join(', ') : 'Penulis tidak diketahui' }}</div>
                         </div>
                         <div class="d-flex gap-2">
                             <a href="{{ route('buku.edit', $buku->id) }}" class="btn btn-primary">
@@ -43,42 +65,33 @@
                         </div>
                     </div>
 
-                    <div class="mb-3 d-flex flex-wrap gap-2">
+                    <div class="d-flex flex-wrap gap-2 mb-4">
                         @foreach ($kategori as $k)
-                            <span class="badge text-bg-primary-subtle text-primary-emphasis rounded-pill">{{ $k }}</span>
+                            <span class="badge text-bg-primary-subtle text-primary-emphasis rounded-pill px-3 py-2">{{ $k }}</span>
                         @endforeach
-                        @if ($buku->stok_tersedia > 0)
-                            <span class="badge rounded-pill" style="background:#d1fae5;color:#047857">Tersedia: {{ $buku->stok_tersedia }} dari {{ $buku->total_stok }} eksemplar</span>
+                        @if (($buku->stok_tersedia ?? 0) > 0)
+                            <span class="badge rounded-pill px-3 py-2" style="background:#d1fae5;color:#047857"><i class="bi bi-check-circle-fill me-1"></i>Tersedia</span>
                         @else
-                            <span class="badge rounded-pill text-bg-danger">{{ $buku->total_stok > 0 ? "Semua eksemplar dipinjam" : "Belum ada eksemplar" }}</span>
+                            <span class="badge rounded-pill text-bg-danger px-3 py-2">
+                                <i class="bi bi-x-circle-fill me-1"></i>{{ ($buku->total_stok ?? 0) > 0 ? 'Semua eksemplar dipinjam' : 'Belum ada eksemplar' }}
+                            </span>
                         @endif
                     </div>
 
-                    <dl class="row small mb-4">
-                        <dt class="col-sm-4 col-lg-3 text-muted fw-normal">ISBN</dt>
-                        <dd class="col-sm-8 col-lg-9">{{ $buku->isbn }}</dd>
+                    <div class="judul-bagian">Informasi Buku</div>
+                    <div class="row row-cols-2 row-cols-xl-4 g-3 mb-4">
+                        @foreach ($fakta as [$label, $ikon, $nilai])
+                            <div class="col">
+                                <div class="fakta">
+                                    <div class="label"><i class="bi {{ $ikon }} me-1"></i>{{ $label }}</div>
+                                    <div class="nilai">{{ $nilai }}</div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
 
-                        <dt class="col-sm-4 col-lg-3 text-muted fw-normal">Penerbit</dt>
-                        <dd class="col-sm-8 col-lg-9">{{ $buku->nama_penerbit ?? '-' }}</dd>
-
-                        <dt class="col-sm-4 col-lg-3 text-muted fw-normal">Tahun Terbit</dt>
-                        <dd class="col-sm-8 col-lg-9">{{ $buku->tahun_terbit }}</dd>
-
-                        <dt class="col-sm-4 col-lg-3 text-muted fw-normal">Jumlah Halaman</dt>
-                        <dd class="col-sm-8 col-lg-9">{{ number_format($buku->jumlah_halaman, 0, ',', '.') }}</dd>
-
-                        <dt class="col-sm-4 col-lg-3 text-muted fw-normal">Bahasa</dt>
-                        <dd class="col-sm-8 col-lg-9">{{ $buku->bahasa ?: '-' }}</dd>
-
-                        <dt class="col-sm-4 col-lg-3 text-muted fw-normal">Edisi</dt>
-                        <dd class="col-sm-8 col-lg-9">{{ $buku->edisi ?: '-' }}</dd>
-
-                        <dt class="col-sm-4 col-lg-3 text-muted fw-normal">Harga</dt>
-                        <dd class="col-sm-8 col-lg-9">{{ ($buku->harga ?? 0) > 0 ? 'Rp ' . number_format($buku->harga, 0, ',', '.') : '-' }}</dd>
-                    </dl>
-
-                    <h6 class="fw-bold">Sinopsis</h6>
-                    <p class="text-secondary mb-0" style="white-space:pre-line">{{ $buku->sinopsis ?: 'Belum ada sinopsis.' }}</p>
+                    <div class="judul-bagian">Sinopsis</div>
+                    <p class="sinopsis mb-0">{{ $buku->sinopsis ?: 'Belum ada sinopsis.' }}</p>
                 </div>
             </div>
         </div>

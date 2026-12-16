@@ -50,12 +50,12 @@
                                 <td class="fw-medium">
                                     <a href="{{ route('ebook.show', $row->id) }}" class="text-decoration-none">{{ $row->book?->judul ?? '(buku dihapus)' }}</a>
                                 </td>
-                                <td><span class="badge text-bg-info">{{ $row->format_file }}</span></td>
+                                <td><span class="badge text-bg-info">{{ $row->format_file }}</span> <span class="badge text-bg-{{ $row->isLink() ? 'warning' : 'secondary' }}">{{ $row->isLink() ? 'Link' : 'File' }}</span></td>
                                 <td>{{ number_format($row->ukuran, 2, ',', '.') }} MB</td>
                                 <td class="text-secondary d-none d-md-table-cell">{{ $row->created_at?->format('d M Y') }}</td>
                                 <td class="text-end text-nowrap">
-                                    <a href="{{ route('ebook.download', $row->id) }}" class="btn btn-sm btn-outline-success" title="Unduh">
-                                        <i class="bi bi-download"></i>
+                                    <a href="{{ route('ebook.download', $row->id) }}" class="btn btn-sm btn-outline-success" title="{{ $row->isLink() ? 'Buka link' : 'Unduh' }}"@if ($row->isLink()) target="_blank" rel="noopener"@endif>
+                                        <i class="bi {{ $row->isLink() ? 'bi-box-arrow-up-right' : 'bi-download' }}"></i>
                                     </a>
                                     <a href="{{ route('ebook.show', $row->id) }}" class="btn btn-sm btn-outline-secondary" title="Detail">
                                         <i class="bi bi-eye"></i>

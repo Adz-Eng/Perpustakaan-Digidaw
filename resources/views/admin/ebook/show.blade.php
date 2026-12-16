@@ -12,8 +12,8 @@
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <h1 class="h3 fw-bold mb-0"><i class="bi bi-tablet-fill text-primary me-2"></i>{{ $ebook->book?->judul ?? '(buku dihapus)' }}</h1>
         <div class="d-flex gap-2">
-            <a href="{{ route('ebook.download', $ebook->id) }}" class="btn btn-success">
-                <i class="bi bi-download me-1"></i>Unduh
+            <a href="{{ route('ebook.download', $ebook->id) }}" class="btn btn-success"@if ($ebook->isLink()) target="_blank" rel="noopener"@endif>
+                <i class="bi {{ $ebook->isLink() ? 'bi-box-arrow-up-right' : 'bi-download' }} me-1"></i>{{ $ebook->isLink() ? 'Buka Link' : 'Unduh' }}
             </a>
             <a href="{{ route('ebook.edit', $ebook->id) }}" class="btn btn-primary">
                 <i class="bi bi-pencil-square me-1"></i>Edit
@@ -34,9 +34,19 @@
                 <dd>
                     @if ($ebook->book)
                         <a href="{{ route('buku.show', $ebook->book->id) }}" class="text-decoration-none">{{ $ebook->book->judul }}</a>
-                        <span class="text-muted small">({{ $ebook->book->isbn }})</span>
+                        @if ($ebook->book->isbn)<span class="text-muted small">({{ $ebook->book->isbn }})</span>@endif
                     @else
                         -
+                    @endif
+                </dd>
+
+                <dt class="small text-muted">Sumber</dt>
+                <dd>
+                    @if ($ebook->isLink())
+                        <span class="badge text-bg-warning">Link</span>
+                        <a href="{{ $ebook->link_url }}" target="_blank" rel="noopener" class="small text-break ms-1">{{ $ebook->link_url }}</a>
+                    @else
+                        <span class="badge text-bg-secondary">Upload File</span>
                     @endif
                 </dd>
 

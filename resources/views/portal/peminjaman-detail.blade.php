@@ -8,7 +8,7 @@
     <a href="{{ route('member.peminjaman.index') }}" class="text-decoration-none small"><i class="bi bi-arrow-left me-1"></i>Kembali ke Peminjaman Saya</a>
 
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 my-3">
-        <h1 class="h3 fw-bold mb-0"><code class="fs-4">{{ $peminjaman->kode_transaksi }}</code></h1>
+        <h1 class="h3 fw-bold mb-0"><i class="bi bi-arrow-up-right-square-fill text-primary me-2"></i><code class="fs-4">{{ $peminjaman->kode_transaksi }}</code></h1>
         @if ($peminjaman->status === 'Selesai') <span class="badge text-bg-success fs-6">Selesai</span>
         @elseif ($hariTerlambat > 0) <span class="badge text-bg-danger fs-6">Terlambat {{ $hariTerlambat }} hari</span>
         @else <span class="badge text-bg-primary fs-6">Aktif</span> @endif

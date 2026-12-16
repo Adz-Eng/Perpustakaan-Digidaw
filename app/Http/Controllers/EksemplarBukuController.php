@@ -7,6 +7,7 @@ use App\Models\EksemplarBuku;
 use App\Models\RakBuku;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -21,21 +22,18 @@ class EksemplarBukuController extends Controller
 
     public function create(Book $buku)
     {
-        return view('admin.eksemplar.create', $this->dataForm($buku));
+        return view('admin.eksemplar.create', $this->dataForm($buku) + ['kodeBerikutnya' => $this->pratinjauKode($buku)]);
     }
 
     public function store(Request $request, Book $buku)
     {
         $data = $this->validasi($request);
 
-        $jumlah = empty($data['kode_barcode']) ? (int) ($data['jumlah'] ?? 1) : 1;
+        $jumlah = (int) ($data['jumlah'] ?? 1);
 
         DB::transaction(function () use ($data, $buku, $jumlah) {
-            $kodeList = empty($data['kode_barcode'])
-                ? $this->buatBarcode($buku->isbn, $jumlah)
-                : [$data['kode_barcode']];
-
-            foreach ($kodeList as $kode) {
+            // Kode barcode selalu dibuat otomatis
+            foreach ($this->buatBarcode($buku, $jumlah) as $kode) {
                 EksemplarBuku::create([
                     'buku_id'       => $buku->id,
                     'rak_id'        => $data['rak_id'],
@@ -68,7 +66,6 @@ class EksemplarBukuController extends Controller
         DB::transaction(function () use ($eksemplar, $data, $buku, $dipinjam) {
             $eksemplar->update([
                 'rak_id'        => $data['rak_id'],
-                'kode_barcode'  => $data['kode_barcode'] ?: $eksemplar->kode_barcode,
                 'kondisi_fisik' => $data['kondisi_fisik'],
                 // Eksemplar yang sedang dipinjam tidak boleh diubah statusnya dari sini
                 'status'        => $dipinjam ? 'Dipinjam' : $data['status'],
@@ -118,31 +115,91 @@ class EksemplarBukuController extends Controller
         ];
     }
 
-    /** Barcode otomatis: BRC-{isbn}-{nomor urut berikutnya}. */
-    private function buatBarcode(string $isbn, int $jumlah): array
+    /**
+     * Kode barcode otomatis: {3 huruf judul}-{3 angka dari ISBN}-{urutan 001, 002, ...}
+     * Contoh: SEJ-482-001
+     */
+    private function buatBarcode(Book $buku, int $jumlah): array
     {
-        $prefix = 'BRC-' . $isbn . '-';
+        $prefix = $this->prefixBarcode($buku);
 
         // Termasuk eksemplar yang sudah dihapus, karena kolom barcode bersifat unik
         $terakhir = EksemplarBuku::withTrashed()
-            ->where('kode_barcode', 'like', $prefix . '%')
+            ->where('kode_barcode', 'like', $prefix . '-%')
             ->pluck('kode_barcode')
-            ->map(fn ($k) => (int) substr($k, strlen($prefix)))
+            ->map(fn ($k) => (int) substr($k, strlen($prefix) + 1))
             ->max() ?? 0;
 
         $hasil = [];
         for ($i = 1; $i <= $jumlah; $i++) {
-            $hasil[] = sprintf('%s%03d', $prefix, $terakhir + $i);
+            $hasil[] = sprintf('%s-%03d', $prefix, $terakhir + $i);
         }
 
         return $hasil;
+    }
+
+    /**
+     * Awalan kode: 3 huruf pertama judul + 3 angka acak yang diambil dari ISBN.
+     * Setelah eksemplar pertama dibuat, awalan yang sama dipakai terus untuk buku itu
+     * supaya semua eksemplarnya seragam.
+     */
+    private function prefixBarcode(Book $buku): string
+    {
+        $kodeLama = EksemplarBuku::withTrashed()->where('buku_id', $buku->id)->orderBy('id')->pluck('kode_barcode');
+        foreach ($kodeLama as $kode) {
+            if (preg_match('/^([A-Z]{3}-\d{3})-\d{3}$/', $kode, $m)) {
+                return $m[1];
+            }
+        }
+
+        return $this->hurufJudul($buku) . '-' . $this->angkaDariIsbn($buku);
+    }
+
+    private function hurufJudul(Book $buku): string
+    {
+        $huruf = strtoupper(preg_replace('/[^A-Za-z]/', '', Str::ascii((string) $buku->judul)));
+
+        return str_pad(substr($huruf, 0, 3), 3, 'X');
+    }
+
+    /** Mengambil 3 angka acak dari ISBN; jika ISBN kosong/pendek, sisanya diisi angka acak. */
+    private function angkaDariIsbn(Book $buku): string
+    {
+        $digit = preg_replace('/\D/', '', (string) $buku->isbn);
+        $angka = '';
+
+        if (strlen($digit) >= 3) {
+            foreach ((array) array_rand(str_split($digit), 3) as $posisi) {
+                $angka .= $digit[$posisi];
+            }
+        } else {
+            $angka = $digit;
+        }
+
+        while (strlen($angka) < 3) {
+            $angka .= random_int(0, 9);
+        }
+
+        return $angka;
+    }
+
+    /** Kode berikutnya untuk ditampilkan di form (berupa contoh jika buku belum punya eksemplar). */
+    private function pratinjauKode(Book $buku): string
+    {
+        $sudahPunyaKode = EksemplarBuku::withTrashed()
+            ->where('buku_id', $buku->id)
+            ->pluck('kode_barcode')
+            ->contains(fn ($kode) => preg_match('/^[A-Z]{3}-\d{3}-\d{3}$/', $kode));
+
+        return $sudahPunyaKode
+            ? $this->buatBarcode($buku, 1)[0]
+            : $this->hurufJudul($buku) . '-xxx-001';
     }
 
     private function validasi(Request $request, ?int $ignoreId = null, bool $abaikanStatus = false): array
     {
         $aturan = [
             'rak_id'        => ['required', Rule::exists('rak_bukus', 'id')->whereNull('deleted_at')],
-            'kode_barcode'  => ['nullable', 'string', 'max:100', Rule::unique('eksemplar_bukus', 'kode_barcode')->ignore($ignoreId)],
             'jumlah'        => ['nullable', 'integer', 'min:1', 'max:100'],
             'kondisi_fisik' => ['required', Rule::in(EksemplarBuku::KONDISI)],
         ];
@@ -154,8 +211,6 @@ class EksemplarBukuController extends Controller
         return $request->validate($aturan, [
             'rak_id.required'        => 'Rak wajib dipilih.',
             'rak_id.exists'          => 'Rak yang dipilih tidak valid.',
-            'kode_barcode.unique'    => 'Kode barcode sudah dipakai.',
-            'kode_barcode.max'       => 'Kode barcode maksimal 100 karakter.',
             'jumlah.min'             => 'Jumlah minimal 1.',
             'jumlah.max'             => 'Jumlah maksimal 100 sekali tambah.',
             'kondisi_fisik.required' => 'Kondisi fisik wajib dipilih.',

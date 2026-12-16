@@ -36,8 +36,9 @@
                     </a>
                     <div class="fw-bold text-truncate" title="{{ $e->judul }}">{{ $e->judul }}</div>
                     <div class="small text-muted mb-3"><span class="badge text-bg-info">{{ $e->format_file }}</span> {{ number_format($e->ukuran, 1, ',', '.') }} MB</div>
-                    <a href="{{ route('member.ebook.download', $e->id) }}" class="btn btn-primary btn-sm mt-auto" data-no-loading>
-                        <i class="bi bi-download me-1"></i>Unduh
+                    <a href="{{ route('member.ebook.download', $e->id) }}" class="btn btn-primary btn-sm mt-auto" data-no-loading
+                       @if ($e->sumber === 'link') target="_blank" rel="noopener" @endif>
+                        <i class="bi {{ $e->sumber === 'link' ? 'bi-box-arrow-up-right' : 'bi-download' }} me-1"></i>{{ $e->sumber === 'link' ? 'Buka Link' : 'Unduh' }}
                     </a>
                 </div></div>
             </div>

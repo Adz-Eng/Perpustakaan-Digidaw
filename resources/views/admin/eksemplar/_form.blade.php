@@ -10,7 +10,23 @@
 
     <div class="mb-3">
         <label class="form-label fw-medium">Buku</label>
-        <div class="form-control bg-body-secondary">{{ $buku->judul }} <span class="text-muted small">({{ $buku->isbn }})</span></div>
+        <div class="form-control bg-body-secondary">
+            {{ $buku->judul }}
+            @if ($buku->isbn) <span class="text-muted small">({{ $buku->isbn }})</span> @endif
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-medium">Kode Barcode</label>
+        @if ($isEdit)
+            <div class="form-control bg-body-secondary"><code>{{ $eksemplar->kode_barcode }}</code></div>
+            <div class="form-text">Kode dibuat otomatis dan tidak dapat diubah.</div>
+        @else
+            <div class="form-control bg-body-secondary"><code>{{ $kodeBerikutnya }}</code></div>
+            <div class="form-text">
+                Terisi otomatis: 3 huruf dari judul, 3 angka dari ISBN, lalu urutan mulai 001.
+            </div>
+        @endif
     </div>
 
     <p class="small text-muted mb-3">Kolom bertanda <span class="text-danger fw-bold">*</span> wajib diisi.</p>
@@ -28,29 +44,15 @@
         @error('rak_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
-    <div class="row g-3 mb-3">
-        <div class="col-12 {{ $isEdit ? '' : 'col-md-8' }}">
-            <label for="kode_barcode" class="form-label fw-medium">Kode Barcode</label>
-            <input type="text" name="kode_barcode" id="kode_barcode" maxlength="100"
-                   class="form-control @error('kode_barcode') is-invalid @enderror"
-                   value="{{ old('kode_barcode', $isEdit ? $eksemplar->kode_barcode : '') }}"
-                   placeholder="{{ $isEdit ? '' : 'Kosongkan untuk dibuat otomatis' }}">
-            @error('kode_barcode') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            @unless ($isEdit)
-                <div class="form-text">Format otomatis: BRC-{{ $buku->isbn }}-001, 002, dan seterusnya.</div>
-            @endunless
+    @unless ($isEdit)
+        <div class="mb-3">
+            <label for="jumlah" class="form-label fw-medium">Jumlah Eksemplar</label>
+            <input type="number" name="jumlah" id="jumlah" min="1" max="100"
+                   class="form-control @error('jumlah') is-invalid @enderror" value="{{ old('jumlah', 1) }}">
+            @error('jumlah') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            <div class="form-text">Beberapa eksemplar sekaligus akan diberi urutan kode berurutan.</div>
         </div>
-
-        @unless ($isEdit)
-            <div class="col-12 col-md-4">
-                <label for="jumlah" class="form-label fw-medium">Jumlah</label>
-                <input type="number" name="jumlah" id="jumlah" min="1" max="100"
-                       class="form-control @error('jumlah') is-invalid @enderror" value="{{ old('jumlah', 1) }}">
-                @error('jumlah') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                <div class="form-text">Hanya berlaku jika barcode otomatis.</div>
-            </div>
-        @endunless
-    </div>
+    @endunless
 
     <div class="row g-3 mb-4">
         <div class="col-12 col-sm-6">

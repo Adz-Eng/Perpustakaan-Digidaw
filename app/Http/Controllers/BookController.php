@@ -91,7 +91,7 @@ class BookController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'isbn'           => ['required', 'string', 'max:13', 'unique:' . self::T_BUKU . ',isbn'],
+            'isbn'           => ['nullable', 'string', 'max:13', 'unique:' . self::T_BUKU . ',isbn'],
             'judul'          => ['required', 'string', 'max:100'],
             'penulis_id'     => ['required', 'array', 'min:1'],
             'penulis_id.*'   => ['integer', 'distinct', Rule::exists(self::T_PENULIS, 'id')->whereNull('deleted_at')],
@@ -104,17 +104,20 @@ class BookController extends Controller
             'edisi'          => ['nullable', 'string', 'max:100'],
             'sinopsis'       => ['nullable', 'string'],
             'harga'          => ['required', 'numeric', 'min:0', 'max:9999999999'],
-            'cover_image'    => ['required', 'image', 'max:2048'],
+            'cover_image'    => ['nullable', 'image', 'max:2048'],
         ], $this->pesan(), $this->atribut());
 
-        $path = $request->file('cover_image')->store('covers', 'public');
+        // Cover opsional
+        $path = $request->hasFile('cover_image')
+            ? $request->file('cover_image')->store('covers', 'public')
+            : null;
 
         try {
             $bukuId = DB::transaction(function () use ($data, $path) {
                 $now = now();
 
                 $bukuId = DB::table(self::T_BUKU)->insertGetId([
-                    'isbn'           => $data['isbn'],
+                    'isbn'           => $data['isbn'] ?? null,
                     'judul'          => $data['judul'],
                     'jumlah_halaman' => $data['jumlah_halaman'],
                     'bahasa'         => $data['bahasa'] ?? null,
@@ -137,7 +140,9 @@ class BookController extends Controller
                 return $bukuId;
             });
         } catch (\Throwable $e) {
-            Storage::disk('public')->delete($path); // jangan tinggalkan file yatim
+            if ($path) {
+                Storage::disk('public')->delete($path); // jangan tinggalkan file yatim
+            }
             throw $e;
         }
 
@@ -200,7 +205,7 @@ class BookController extends Controller
         $buku = $this->cariBuku($id);
 
         $data = $request->validate([
-            'isbn'           => ['required', 'string', 'max:13', Rule::unique(self::T_BUKU, 'isbn')->ignore($id)],
+            'isbn'           => ['nullable', 'string', 'max:13', Rule::unique(self::T_BUKU, 'isbn')->ignore($id)],
             'judul'          => ['required', 'string', 'max:100'],
             'penulis_id'     => ['required', 'array', 'min:1'],
             'penulis_id.*'   => ['integer', 'distinct', Rule::exists(self::T_PENULIS, 'id')->whereNull('deleted_at')],
@@ -223,7 +228,7 @@ class BookController extends Controller
         try {
             DB::transaction(function () use ($id, $data, $coverBaru) {
                 $update = [
-                    'isbn'           => $data['isbn'],
+                    'isbn'           => $data['isbn'] ?? null,
                     'judul'          => $data['judul'],
                     'jumlah_halaman' => $data['jumlah_halaman'],
                     'bahasa'         => $data['bahasa'] ?? null,

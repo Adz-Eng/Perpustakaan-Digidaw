@@ -11,7 +11,7 @@
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h1 class="h3 fw-bold mb-1">{{ $publisher->nama_penerbit }}</h1>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-building-fill text-primary me-2"></i>{{ $publisher->nama_penerbit }}</h1>
             <p class="text-muted small mb-0">Detail informasi penerbit dan daftar buku terkait.</p>
         </div>
 

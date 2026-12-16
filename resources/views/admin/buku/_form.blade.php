@@ -44,13 +44,12 @@
                         </button>
                     </div>
 
-                    <input type="file" name="cover_image" id="coverInput" accept="image/png,image/jpeg" class="visually-hidden"
-                           @unless ($isEdit) required @endunless>
+                    <input type="file" name="cover_image" id="coverInput" accept="image/png,image/jpeg" class="visually-hidden">
 
                     <button type="button" id="btnPilihCover" class="btn btn-outline-primary w-100">
-                        <i class="bi bi-cloud-arrow-up-fill me-1"></i>Pilih Cover @unless ($isEdit) {!! $wajib !!} @endunless
+                        <i class="bi bi-cloud-arrow-up-fill me-1"></i>Pilih Cover
                     </button>
-                    <div class="small text-muted mt-2">JPG, PNG, maksimal 2 MB</div>
+                    <div class="small text-muted mt-2">Opsional. JPG, PNG, maksimal 2 MB</div>
                     @if ($isEdit)
                         <div class="small text-muted">Kosongkan jika tidak ingin mengganti cover.</div>
                     @endif
@@ -114,7 +113,7 @@
                         </div>
 
                         <div class="col-12 col-md-6">
-                            <label for="isbn" class="form-label fw-semibold">ISBN </label>
+                            <label for="isbn" class="form-label fw-semibold">ISBN</label>
                             <input type="text" name="isbn" id="isbn" value="{{ old('isbn', $isEdit ? $buku->isbn : '') }}" maxlength="13" 
                                    class="form-control @error('isbn') is-invalid @enderror">
                             @error('isbn') <div class="invalid-feedback">{{ $message }}</div> @enderror
