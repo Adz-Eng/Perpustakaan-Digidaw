@@ -72,6 +72,11 @@ class PetugasController extends Controller
 
         $data = $this->validasi($request, $petugas);
 
+        // Cegah akun yang sedang dipakai menonaktifkan dirinya sendiri
+        if ($petugas->id === auth()->id() && $data['status'] !== 'Aktif') {
+            return back()->withInput()->withErrors(['status' => 'Anda tidak bisa menonaktifkan akun Anda sendiri.']);
+        }
+
         $petugas->nama = $data['nama'];
         $petugas->email = $data['email'];
         $petugas->status = $data['status'];
@@ -87,6 +92,11 @@ class PetugasController extends Controller
     public function destroy($id)
     {
         $petugas = $this->cari($id);
+
+        if ($petugas->id === auth()->id()) {
+            return redirect()->route('petugas.show', $petugas->id)
+                ->with('error', 'Anda tidak bisa menghapus akun yang sedang Anda pakai.');
+        }
 
         // Riwayat transaksi tetap utuh karena akun hanya di-soft delete
         $petugas->delete();

@@ -36,10 +36,21 @@ class RakBukuController extends Controller
     {
         $data = $this->validasi($request);
 
+        // Kode dibuat otomatis dari nama rak
+        $data['kode_rak'] = RakBuku::buatKode($data['nama_rak']);
+
         RakBuku::create($data);
 
         return redirect()->route('rak.index')
             ->with('success', 'Rak "' . $data['nama_rak'] . '" berhasil ditambahkan.');
+    }
+
+    /** Pratinjau kode (JSON) untuk form tambah rak. */
+    public function kode(Request $request)
+    {
+        $nama = trim((string) $request->query('nama'));
+
+        return response()->json(['kode' => $nama === '' ? '' : RakBuku::buatKode($nama)]);
     }
 
     public function show(RakBuku $rak)
@@ -58,6 +69,7 @@ class RakBukuController extends Controller
     {
         $data = $this->validasi($request, $rak->id);
 
+        // Kode rak tidak pernah berubah, meskipun nama rak diganti
         $rak->update($data);
 
         return redirect()->route('rak.index')
@@ -80,13 +92,10 @@ class RakBukuController extends Controller
     private function validasi(Request $request, ?int $ignoreId = null): array
     {
         return $request->validate([
-            'kode_rak'         => ['required', 'string', 'max:100'],
             // Kolom nama_rak unik di level database (termasuk data yang sudah dihapus lunak)
             'nama_rak'         => ['required', 'string', 'max:100', Rule::unique('rak_bukus', 'nama_rak')->ignore($ignoreId)],
             'deskripsi_lokasi' => ['nullable', 'string', 'max:1000'],
         ], [
-            'kode_rak.required' => 'Kode rak wajib diisi.',
-            'kode_rak.max'      => 'Kode rak maksimal 100 karakter.',
             'nama_rak.required' => 'Nama rak wajib diisi.',
             'nama_rak.max'      => 'Nama rak maksimal 100 karakter.',
             'nama_rak.unique'   => 'Nama rak sudah dipakai.',

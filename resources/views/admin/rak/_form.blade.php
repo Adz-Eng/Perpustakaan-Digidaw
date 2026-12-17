@@ -4,22 +4,32 @@
     @csrf
     @if ($isEdit) @method('PUT') @endif
 
-    <div class="mb-3">
-        <label for="kode_rak" class="form-label fw-medium">Kode Rak <span class="text-danger">*</span></label>
-        <input type="text" name="kode_rak" id="kode_rak" maxlength="100" required autofocus
-               class="form-control @error('kode_rak') is-invalid @enderror"
-               placeholder="Contoh: A-01"
-               value="{{ old('kode_rak', $isEdit ? $rak->kode_rak : '') }}">
-        @error('kode_rak') <div class="invalid-feedback">{{ $message }}</div> @enderror
-    </div>
+    <p class="small text-muted mb-3">Kolom bertanda <span class="text-danger fw-bold">*</span> wajib diisi.</p>
 
     <div class="mb-3">
         <label for="nama_rak" class="form-label fw-medium">Nama Rak <span class="text-danger">*</span></label>
-        <input type="text" name="nama_rak" id="nama_rak" maxlength="100" required
+        <input type="text" name="nama_rak" id="nama_rak" maxlength="100" required @unless ($isEdit) autofocus @endunless
                class="form-control @error('nama_rak') is-invalid @enderror"
                placeholder="Contoh: Rak Fiksi 1"
                value="{{ old('nama_rak', $isEdit ? $rak->nama_rak : '') }}">
         @error('nama_rak') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="mb-3">
+        <label for="kode_rak" class="form-label fw-medium">Kode Rak</label>
+        <div class="input-group">
+            <span class="input-group-text bg-body-secondary"><i class="bi bi-lock-fill text-secondary"></i></span>
+            <input type="text" id="kode_rak" class="form-control bg-body-secondary fw-semibold" readonly tabindex="-1"
+                   value="{{ $isEdit ? $rak->kode_rak : '' }}"
+                   placeholder="Terisi otomatis dari nama rak">
+        </div>
+        <div class="form-text">
+            @if ($isEdit)
+                Kode rak dibuat otomatis dan tidak dapat diubah, meskipun nama rak diganti.
+            @else
+                Terisi otomatis: <code>RAK-</code>inisial nama rak<code>-</code>urutan (contoh: RAK-FIK-001). Tidak dapat diubah.
+            @endif
+        </div>
     </div>
 
     <div class="mb-3">
@@ -35,3 +45,35 @@
         <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-lg me-1"></i>Simpan</button>
     </div>
 </form>
+
+@unless ($isEdit)
+    @push('scripts')
+        <script>
+            (function () {
+                const nama = document.getElementById('nama_rak');
+                const kode = document.getElementById('kode_rak');
+                const url = @json(route('rak.kode'));
+                let pewaktu = null;
+                let permintaanTerakhir = 0;
+
+                function perbarui() {
+                    const teks = nama.value.trim();
+                    if (teks === '') { kode.value = ''; return; }
+
+                    const nomor = ++permintaanTerakhir;
+                    fetch(url + '?nama=' + encodeURIComponent(teks), { headers: { 'Accept': 'application/json' } })
+                        .then(function (r) { return r.json(); })
+                        .then(function (data) { if (nomor === permintaanTerakhir) kode.value = data.kode; })
+                        .catch(function () { /* kode tetap dibuat oleh server saat disimpan */ });
+                }
+
+                nama.addEventListener('input', function () {
+                    clearTimeout(pewaktu);
+                    pewaktu = setTimeout(perbarui, 250);
+                });
+
+                perbarui(); // jika ada nilai lama setelah validasi gagal
+            })();
+        </script>
+    @endpush
+@endunless

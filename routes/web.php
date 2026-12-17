@@ -84,6 +84,7 @@ Route::middleware(['auth', PreventDuplicateSubmission::class])->group(function (
         Route::resource('kategori', CategoryController::class)->parameters(['kategori' => 'category']);
 
         // Rak Buku
+        Route::get('rak-buku/kode', [RakBukuController::class, 'kode'])->name('rak.kode');
         Route::resource('rak-buku', RakBukuController::class)
             ->parameters(['rak-buku' => 'rak'])
             ->names('rak');
@@ -117,14 +118,12 @@ Route::middleware(['auth', PreventDuplicateSubmission::class])->group(function (
         // Anggota
         Route::resource('anggota', MemberController::class)->parameters(['anggota' => 'member']);
 
-        // Hanya Admin
-        Route::middleware(EnsureRole::class . ':Admin')->group(function () {
-            Route::resource('petugas', PetugasController::class)->parameters(['petugas' => 'petugas']);
+        // Petugas & Pengaturan (Admin dan Petugas sama-sama punya akses penuh)
+        Route::resource('petugas', PetugasController::class)->parameters(['petugas' => 'petugas']);
 
-            Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
-            Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
-            Route::delete('/pengaturan', [PengaturanController::class, 'reset'])->name('pengaturan.reset');
-        });
+        Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
+        Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
+        Route::delete('/pengaturan', [PengaturanController::class, 'reset'])->name('pengaturan.reset');
     });
 });
 
