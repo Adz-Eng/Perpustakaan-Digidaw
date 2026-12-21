@@ -43,6 +43,9 @@
                         <dt class="col-5 text-muted fw-normal">Nama Penulis</dt>
                         <dd class="col-7 fw-semibold text-dark mb-0">{{ $author->nama_penulis }}</dd>
 
+                        <dt class="col-12 text-muted fw-normal">Biografi</dt>
+                        <dd class="col-12 text-dark mb-2" style="white-space: pre-line; line-height: 1.7;">{{ $author->biografi ?: 'Belum ada biografi.' }}</dd>
+
                         <dt class="col-5 text-muted fw-normal">Jumlah Buku</dt>
                         <dd class="col-7 mb-0">
                             <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-2 py-1">

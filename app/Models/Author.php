@@ -10,7 +10,7 @@ class Author extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['nama_penulis'];
+    protected $fillable = ['nama_penulis', 'biografi'];
 
     public function books(): BelongsToMany
     {

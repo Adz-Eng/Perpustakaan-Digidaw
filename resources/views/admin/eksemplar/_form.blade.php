@@ -24,7 +24,7 @@
         @else
             <div class="form-control bg-body-secondary"><code>{{ $kodeBerikutnya }}</code></div>
             <div class="form-text">
-                Terisi otomatis: 3 huruf dari judul, 3 angka dari ISBN, lalu urutan mulai 001.
+                Terisi otomatis: 3 huruf dari judul, 3 angka acak dari ISBN (jika buku tidak punya ISBN, diambil acak 0-9), lalu urutan mulai 001.
             </div>
         @endif
     </div>

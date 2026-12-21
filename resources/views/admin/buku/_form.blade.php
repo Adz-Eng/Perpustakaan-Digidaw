@@ -4,6 +4,13 @@
     $kategoriTerpilih = array_map('intval', (array) old('kategori', $kategoriDipilih ?? []));
     $wajib = '<span class="text-danger" title="Wajib diisi">*</span>';
 
+    // Penulis yang namanya sama diberi cuplikan biografi agar bisa dibedakan
+    $namaGanda = collect($daftarPenulis)
+        ->groupBy(fn ($p) => mb_strtolower($p->nama_penulis))
+        ->filter(fn ($g) => $g->count() > 1)
+        ->keys()
+        ->all();
+
     $daftarBahasa = ['Indonesia', 'Inggris', 'Arab', 'Jawa', 'Sunda', 'Mandarin', 'Jepang', 'Korea', 'Jerman', 'Prancis', 'Belanda'];
     $bahasaSekarang = old('bahasa', $isEdit ? $buku->bahasa : 'Indonesia');
     if ($bahasaSekarang && ! in_array($bahasaSekarang, $daftarBahasa, true)) {
@@ -88,7 +95,7 @@
                             <label for="penulis_id" class="form-label fw-semibold">Penulis {!! $wajib !!}</label>
                             <select name="penulis_id[]" id="penulis_id" multiple required>
                                 @foreach ($daftarPenulis as $p)
-                                    <option value="{{ $p->id }}" @selected(in_array($p->id, $penulisTerpilih))>{{ $p->nama_penulis }}</option>
+                                    <option value="{{ $p->id }}" @selected(in_array($p->id, $penulisTerpilih))>{{ $p->nama_penulis }}@if (in_array(mb_strtolower($p->nama_penulis), $namaGanda)) — {{ \Illuminate\Support\Str::limit(($p->biografi ?? '') ?: 'tanpa biografi', 45) }}@endif</option>
                                 @endforeach
                             </select>
                             @error('penulis_id') <div class="text-danger small mt-1">{{ $message }}</div> @enderror

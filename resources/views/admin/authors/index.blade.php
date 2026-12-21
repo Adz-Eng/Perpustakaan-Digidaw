@@ -56,6 +56,11 @@
                                     <a href="{{ route('penulis.show', $row->id) }}" class="text-decoration-none text-dark">
                                         {{ $row->nama_penulis }}
                                     </a>
+                                    @if ($row->biografi)
+                                        <div class="small text-muted fw-normal text-truncate" style="max-width:420px" title="{{ $row->biografi }}">
+                                            {{ \Illuminate\Support\Str::limit($row->biografi, 90) }}
+                                        </div>
+                                    @endif
                                 </td>
                                 <td class="text-center">
                                     <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2">

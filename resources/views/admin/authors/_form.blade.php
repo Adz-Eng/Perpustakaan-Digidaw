@@ -28,6 +28,22 @@
         @enderror
     </div>
 
+    <div class="mb-4">
+        <label for="biografi" class="form-label fw-semibold">Biografi Singkat</label>
+        <textarea name="biografi"
+                  id="biografi"
+                  rows="4"
+                  maxlength="2000"
+                  placeholder="Contoh: Novelis kelahiran Bandar Lampung, aktif menulis sejak 2005."
+                  class="form-control @error('biografi') is-invalid @enderror">{{ old('biografi', $isEdit ? $author->biografi : '') }}</textarea>
+        @error('biografi')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+        <div class="form-text">
+            Dipakai untuk membedakan penulis yang bernama sama. Nama yang sama tetap bisa disimpan selama biografinya berbeda.
+        </div>
+    </div>
+
     <div class="d-flex justify-content-end gap-2 pt-3 border-top">
         <a href="{{ route('penulis.index') }}" class="btn btn-outline-secondary px-4">
             Batal

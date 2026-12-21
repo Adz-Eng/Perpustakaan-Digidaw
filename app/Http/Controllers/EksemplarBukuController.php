@@ -162,25 +162,24 @@ class EksemplarBukuController extends Controller
         return str_pad(substr($huruf, 0, 3), 3, 'X');
     }
 
-    /** Mengambil 3 angka acak dari ISBN; jika ISBN kosong/pendek, sisanya diisi angka acak. */
+    /**
+     * Mengambil 3 angka acak dari ISBN.
+     * Jika buku tidak punya ISBN (atau digitnya kurang dari 3), ketiga angka diambil acak dari 0-9.
+     */
     private function angkaDariIsbn(Book $buku): string
     {
         $digit = preg_replace('/\D/', '', (string) $buku->isbn);
-        $angka = '';
 
         if (strlen($digit) >= 3) {
+            $angka = '';
             foreach ((array) array_rand(str_split($digit), 3) as $posisi) {
                 $angka .= $digit[$posisi];
             }
-        } else {
-            $angka = $digit;
+
+            return $angka;
         }
 
-        while (strlen($angka) < 3) {
-            $angka .= random_int(0, 9);
-        }
-
-        return $angka;
+        return random_int(0, 9) . random_int(0, 9) . random_int(0, 9);
     }
 
     /** Kode berikutnya untuk ditampilkan di form (berupa contoh jika buku belum punya eksemplar). */
