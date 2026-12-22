@@ -8,9 +8,14 @@
             <h1 class="h3 fw-bold mb-1"><i class="bi bi-tablet-fill text-primary me-2"></i>Data E-Book</h1>
             <p class="text-muted mb-0">Kelola file buku digital (PDF, EPUB, MOBI)</p>
         </div>
-        <a href="{{ route('ebook.create') }}" class="btn btn-primary rounded-3 px-4">
-            <i class="bi bi-plus-lg me-1"></i>Tambah E-Book
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('sampah.index', ['jenis' => 'ebook']) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-trash3 me-1"></i>Sampah
+            </a>
+            <a href="{{ route('ebook.create') }}" class="btn btn-primary rounded-3 px-4">
+                <i class="bi bi-plus-lg me-1"></i>Tambah E-Book
+            </a>
+        </div>
     </div>
 
 

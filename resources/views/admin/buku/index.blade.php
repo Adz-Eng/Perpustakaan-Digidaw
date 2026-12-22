@@ -15,9 +15,14 @@
             <h1 class="h3 fw-bold mb-1"><i class="bi bi-book-half text-primary me-2"></i>Data Buku</h1>
             <p class="text-muted mb-0">Kelola data buku perpustakaan</p>
         </div>
-        <a href="{{ route('buku.create') }}" class="btn btn-primary fw-semibold shadow-sm">
-            <i class="bi bi-plus-lg me-1"></i>Tambah Buku
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('sampah.index', ['jenis' => 'buku']) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-trash3 me-1"></i>Sampah
+            </a>
+            <a href="{{ route('buku.create') }}" class="btn btn-primary fw-semibold shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i>Tambah Buku
+            </a>
+        </div>
     </div>
 
     @php $filterAktif = $q !== '' || $kategori; @endphp

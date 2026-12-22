@@ -3,9 +3,14 @@
 @section('title', 'Denda - Perpustakaan Digital')
 
 @section('content')
-    <div class="mb-3">
-        <h1 class="h3 fw-bold mb-1"><i class="bi bi-cash-coin text-primary me-2"></i>Denda</h1>
-        <p class="text-muted mb-0">Tagihan dan pembayaran denda anggota. Denda dibuat otomatis saat pengembalian.</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-cash-coin text-primary me-2"></i>Denda</h1>
+            <p class="text-muted mb-0">Tagihan dan pembayaran denda anggota. Denda dibuat otomatis saat pengembalian.</p>
+        </div>
+        <a href="{{ route('sampah.index', ['jenis' => 'denda']) }}" class="btn btn-outline-secondary">
+            <i class="bi bi-trash3 me-1"></i>Sampah
+        </a>
     </div>
 
     <x-flash />

@@ -8,9 +8,14 @@
             <h1 class="h3 fw-bold mb-1"><i class="bi bi-person-badge-fill text-primary me-2"></i>Data Petugas</h1>
             <p class="text-muted mb-0">Kelola akun petugas perpustakaan</p>
         </div>
-        <a href="{{ route('petugas.create') }}" class="btn btn-primary rounded-3 px-4">
-            <i class="bi bi-plus-lg me-1"></i>Tambah Petugas
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('sampah.index', ['jenis' => 'petugas']) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-trash3 me-1"></i>Sampah
+            </a>
+            <a href="{{ route('petugas.create') }}" class="btn btn-primary rounded-3 px-4">
+                <i class="bi bi-plus-lg me-1"></i>Tambah Petugas
+            </a>
+        </div>
     </div>
 
     <x-flash />

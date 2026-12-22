@@ -81,9 +81,9 @@
                         </div>
 
                         <div class="col-12 col-md-6">
-                            <label for="penerbit_id" class="form-label fw-semibold">Penerbit {!! $wajib !!}</label>
-                            <select name="penerbit_id" id="penerbit_id" required class="form-select @error('penerbit_id') is-invalid @enderror">
-                                <option value="">Pilih penerbit</option>
+                            <label for="penerbit_id" class="form-label fw-semibold">Penerbit</label>
+                            <select name="penerbit_id" id="penerbit_id" class="form-select @error('penerbit_id') is-invalid @enderror">
+                                <option value="">Tanpa penerbit (opsional)</option>
                                 @foreach ($daftarPenerbit as $p)
                                     <option value="{{ $p->id }}" @selected(old('penerbit_id', $isEdit ? $buku->penerbit_id : '') == $p->id)>{{ $p->nama_penerbit }}</option>
                                 @endforeach

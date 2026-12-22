@@ -8,9 +8,14 @@
             <h1 class="h3 fw-bold mb-1"><i class="bi bi-arrow-up-right-square-fill text-primary me-2"></i>Peminjaman</h1>
             <p class="text-muted mb-0">Catat dan pantau peminjaman buku</p>
         </div>
-        <a href="{{ route('peminjaman.create') }}" class="btn btn-primary rounded-3 px-4">
-            <i class="bi bi-plus-lg me-1"></i>Peminjaman Baru
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('sampah.index', ['jenis' => 'peminjaman']) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-trash3 me-1"></i>Sampah
+            </a>
+            <a href="{{ route('peminjaman.create') }}" class="btn btn-primary rounded-3 px-4">
+                <i class="bi bi-plus-lg me-1"></i>Peminjaman Baru
+            </a>
+        </div>
     </div>
 
     <x-flash />

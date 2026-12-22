@@ -42,8 +42,11 @@
                         </div>
 
                         <div class="col-12 col-md-6">
-                            <label for="password_confirmation" class="form-label fw-medium">Konfirmasi Password</label>
-                            <input type="password" name="password_confirmation" id="password_confirmation" autocomplete="new-password" class="form-control">
+                            <label for="password_confirmation" class="form-label fw-medium">Konfirmasi Password <span class="text-danger" id="bintangKonfirmasi" @if ($isEdit) style="display:none" @endif>*</span></label>
+                            <input type="password" name="password_confirmation" id="password_confirmation" autocomplete="new-password"
+                                   @unless ($isEdit) required @endunless
+                                   class="form-control @error('password_confirmation') is-invalid @enderror">
+                            @error('password_confirmation') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
                         <div class="col-12">
@@ -116,3 +119,23 @@
         <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-lg me-1"></i>Simpan</button>
     </div>
 </form>
+
+@push('scripts')
+    <script>
+        (function () {
+            const sandi = document.getElementById('password');
+            const konfirmasi = document.getElementById('password_confirmation');
+            const bintang = document.getElementById('bintangKonfirmasi');
+
+            // Konfirmasi wajib diisi begitu password diisi
+            function cek() {
+                const wajib = sandi.value !== '';
+                konfirmasi.required = wajib;
+                bintang.style.display = wajib ? '' : 'none';
+            }
+
+            sandi.addEventListener('input', cek);
+            cek();
+        })();
+    </script>
+@endpush

@@ -95,7 +95,7 @@ class BookController extends Controller
             'judul'          => ['required', 'string', 'max:100'],
             'penulis_id'     => ['required', 'array', 'min:1'],
             'penulis_id.*'   => ['integer', 'distinct', Rule::exists(self::T_PENULIS, 'id')->whereNull('deleted_at')],
-            'penerbit_id'    => ['required', 'integer', 'exists:' . self::T_PENERBIT . ',id'],
+            'penerbit_id'    => ['nullable', 'integer', 'exists:' . self::T_PENERBIT . ',id'],
             'kategori'       => ['required', 'array', 'min:1'],
             'kategori.*'     => ['integer', 'exists:' . self::T_KATEGORI . ',id'],
             'tahun_terbit'   => ['required', 'integer', 'between:1900,' . date('Y')],
@@ -126,7 +126,7 @@ class BookController extends Controller
                     'sinopsis'       => $data['sinopsis'] ?? null,
                     'cover_image'    => $path,
                     'harga'          => $data['harga'],
-                    'penerbit_id'    => $data['penerbit_id'],
+                    'penerbit_id'    => $data['penerbit_id'] ?? null,
                     // Stok dihitung dari eksemplar, jadi awalnya 0
                     'total_stok'     => 0,
                     'stok_tersedia'  => 0,
@@ -178,7 +178,7 @@ class BookController extends Controller
             ->whereNull('e.deleted_at')
             ->where('e.buku_id', $id)
             ->orderBy('e.kode_barcode')
-            ->select('e.id', 'e.kode_barcode', 'e.kondisi_fisik', 'e.status', 'r.nama_rak')
+            ->select('e.id', 'e.kode_barcode', 'e.kondisi_fisik', 'e.status', 'r.nama_rak', 'r.kode_rak')
             ->get();
 
         return view('admin.buku.show', compact('buku', 'penulis', 'kategori', 'eksemplar'));
@@ -209,7 +209,7 @@ class BookController extends Controller
             'judul'          => ['required', 'string', 'max:100'],
             'penulis_id'     => ['required', 'array', 'min:1'],
             'penulis_id.*'   => ['integer', 'distinct', Rule::exists(self::T_PENULIS, 'id')->whereNull('deleted_at')],
-            'penerbit_id'    => ['required', 'integer', 'exists:' . self::T_PENERBIT . ',id'],
+            'penerbit_id'    => ['nullable', 'integer', 'exists:' . self::T_PENERBIT . ',id'],
             'kategori'       => ['required', 'array', 'min:1'],
             'kategori.*'     => ['integer', 'exists:' . self::T_KATEGORI . ',id'],
             'tahun_terbit'   => ['required', 'integer', 'between:1900,' . date('Y')],
@@ -235,7 +235,7 @@ class BookController extends Controller
                     'edisi'          => $data['edisi'] ?? null,
                     'tahun_terbit'   => $data['tahun_terbit'],
                     'sinopsis'       => $data['sinopsis'] ?? null,
-                    'penerbit_id'    => $data['penerbit_id'],
+                    'penerbit_id'    => $data['penerbit_id'] ?? null,
                     'harga'          => $data['harga'],
                     'updated_at'     => now(),
                 ];

@@ -8,9 +8,14 @@
             <h1 class="h3 fw-bold mb-1"><i class="bi bi-person-lines-fill text-primary me-2"></i>Data Penulis</h1>
             <p class="text-muted small mb-0">Kelola daftar penulis buku di perpustakaan.</p>
         </div>
-        <a href="{{ route('penulis.create') }}" class="btn btn-primary px-4">
-            <i class="bi bi-plus-lg me-1"></i>Tambah Penulis
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('sampah.index', ['jenis' => 'penulis']) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-trash3 me-1"></i>Sampah
+            </a>
+            <a href="{{ route('penulis.create') }}" class="btn btn-primary px-4">
+                <i class="bi bi-plus-lg me-1"></i>Tambah Penulis
+            </a>
+        </div>
     </div>
 
     <div class="card card-soft">

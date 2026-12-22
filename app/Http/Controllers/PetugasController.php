@@ -133,6 +133,7 @@ class PetugasController extends Controller
             // Email unik di level database (termasuk akun yang sudah dihapus)
             'email'    => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
             'password' => [$isEdit ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
+            'password_confirmation' => ['required_with:password'],
             'status'   => ['required', Rule::in(['Aktif', 'Tidak Aktif'])],
         ], [
             'nama.required'      => 'Nama wajib diisi.',
@@ -142,6 +143,7 @@ class PetugasController extends Controller
             'password.required'  => 'Password wajib diisi.',
             'password.min'       => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password_confirmation.required_with' => 'Konfirmasi password wajib diisi.',
         ]);
     }
 }

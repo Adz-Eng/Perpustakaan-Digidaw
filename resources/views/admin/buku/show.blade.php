@@ -105,9 +105,14 @@
                     <h6 class="fw-bold mb-0"><i class="bi bi-upc-scan text-primary me-1"></i>Eksemplar ({{ $eksemplar->count() }})</h6>
                     <div class="small text-muted">Stok buku dihitung otomatis dari eksemplar di bawah ini.</div>
                 </div>
-                <a href="{{ route('buku.eksemplar.create', $buku->id) }}" class="btn btn-sm btn-primary">
-                    <i class="bi bi-plus-lg me-1"></i>Tambah Eksemplar
-                </a>
+                <div class="d-flex gap-2">
+                    <a href="{{ route('sampah.index', ['jenis' => 'eksemplar']) }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-trash3 me-1"></i>Sampah
+                    </a>
+                    <a href="{{ route('buku.eksemplar.create', $buku->id) }}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>Tambah Eksemplar
+                    </a>
+                </div>
             </div>
 
             <div class="table-responsive">
@@ -127,7 +132,7 @@
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
                                 <td><code>{{ $e->kode_barcode }}</code></td>
-                                <td>{{ $e->nama_rak }}</td>
+                                <td>{{ $e->nama_rak }} <div class="small text-muted">{{ $e->kode_rak }}</div></td>
                                 <td><span class="badge text-bg-{{ ['Bagus' => 'success', 'Rusak' => 'warning', 'Hilang' => 'danger'][$e->kondisi_fisik] ?? 'secondary' }}">{{ $e->kondisi_fisik }}</span></td>
                                 <td><span class="badge text-bg-{{ ['Tersedia' => 'success', 'Dipinjam' => 'primary', 'Perawatan' => 'warning'][$e->status] ?? 'secondary' }}">{{ $e->status }}</span></td>
                                 <td class="text-end text-nowrap">

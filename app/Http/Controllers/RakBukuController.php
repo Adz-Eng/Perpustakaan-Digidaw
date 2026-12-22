@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\RakBuku;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class RakBukuController extends Controller
 {
@@ -42,15 +41,16 @@ class RakBukuController extends Controller
         RakBuku::create($data);
 
         return redirect()->route('rak.index')
-            ->with('success', 'Rak "' . $data['nama_rak'] . '" berhasil ditambahkan.');
+            ->with('success', 'Rak "' . $data['nama_rak'] . '" (' . $data['kode_rak'] . ') berhasil ditambahkan.');
     }
 
     /** Pratinjau kode (JSON) untuk form tambah rak. */
     public function kode(Request $request)
     {
         $nama = trim((string) $request->query('nama'));
+        $rak  = $request->filled('id') ? RakBuku::find($request->query('id')) : null;
 
-        return response()->json(['kode' => $nama === '' ? '' : RakBuku::buatKode($nama)]);
+        return response()->json(['kode' => $nama === '' ? '' : RakBuku::kodeUntuk($nama, $rak)]);
     }
 
     public function show(RakBuku $rak)
@@ -69,11 +69,13 @@ class RakBukuController extends Controller
     {
         $data = $this->validasi($request, $rak->id);
 
-        // Kode rak tidak pernah berubah, meskipun nama rak diganti
+        // Kode ikut menyesuaikan jika inisial nama rak berubah
+        $data['kode_rak'] = RakBuku::kodeUntuk($data['nama_rak'], $rak);
+
         $rak->update($data);
 
         return redirect()->route('rak.index')
-            ->with('success', 'Rak "' . $data['nama_rak'] . '" berhasil diperbarui.');
+            ->with('success', 'Rak "' . $data['nama_rak'] . '" (' . $data['kode_rak'] . ') berhasil diperbarui.');
     }
 
     public function destroy(RakBuku $rak)
@@ -91,15 +93,17 @@ class RakBukuController extends Controller
 
     private function validasi(Request $request, ?int $ignoreId = null): array
     {
-        return $request->validate([
-            // Kolom nama_rak unik di level database (termasuk data yang sudah dihapus lunak)
-            'nama_rak'         => ['required', 'string', 'max:100', Rule::unique('rak_bukus', 'nama_rak')->ignore($ignoreId)],
+        $data = $request->validate([
+            'nama_rak'         => ['required', 'string', 'max:100'],
             'deskripsi_lokasi' => ['nullable', 'string', 'max:1000'],
         ], [
-            'nama_rak.required' => 'Nama rak wajib diisi.',
-            'nama_rak.max'      => 'Nama rak maksimal 100 karakter.',
-            'nama_rak.unique'   => 'Nama rak sudah dipakai.',
+            'nama_rak.required'    => 'Nama rak wajib diisi.',
+            'nama_rak.max'         => 'Nama rak maksimal 100 karakter.',
             'deskripsi_lokasi.max' => 'Deskripsi lokasi maksimal 1000 karakter.',
         ]);
+
+        $data['nama_rak'] = trim(preg_replace('/\s+/', ' ', $data['nama_rak']));
+
+        return $data;
     }
 }

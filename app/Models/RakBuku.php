@@ -20,18 +20,22 @@ class RakBuku extends Model
         return $this->hasMany(EksemplarBuku::class, 'rak_id');
     }
 
-    /**
-     * Kode rak otomatis: RAK-{inisial nama}-{urutan}, misalnya RAK-FIK-001.
-     * Inisial = 3 karakter pertama nama rak (kata "Rak" di awal diabaikan).
-     * Urutan berlanjut per inisial, termasuk rak yang sudah dihapus karena kode tidak boleh kembar.
-     */
-    public static function buatKode(string $namaRak): string
+    /** Inisial untuk kode rak: 3 karakter pertama nama (kata "Rak" di awal diabaikan). */
+    public static function inisial(string $namaRak): string
     {
         $bersih = preg_replace('/^\s*rak\b/i', '', Str::ascii($namaRak));
         $inisial = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $bersih), 0, 3));
-        $inisial = str_pad($inisial, 3, 'X');
 
-        $awalan = 'RAK-' . $inisial . '-';
+        return str_pad($inisial, 3, 'X');
+    }
+
+    /**
+     * Kode rak otomatis: RAK-{inisial nama}-{urutan}, misalnya RAK-FIK-001.
+     * Urutan berlanjut per inisial, termasuk rak di Sampah karena kode tidak boleh kembar.
+     */
+    public static function buatKode(string $namaRak): string
+    {
+        $awalan = 'RAK-' . static::inisial($namaRak) . '-';
 
         $terakhir = static::withTrashed()
             ->where('kode_rak', 'like', $awalan . '%')
@@ -40,5 +44,18 @@ class RakBuku extends Model
             ->max() ?? 0;
 
         return $awalan . str_pad((string) ($terakhir + 1), 3, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Kode untuk nama tertentu. Jika rak sudah ada dan inisial namanya tidak berubah,
+     * kode lama dipertahankan (kode itu masih sesuai dengan namanya).
+     */
+    public static function kodeUntuk(string $namaRak, ?self $rak = null): string
+    {
+        if ($rak && str_starts_with((string) $rak->kode_rak, 'RAK-' . static::inisial($namaRak) . '-')) {
+            return $rak->kode_rak;
+        }
+
+        return static::buatKode($namaRak);
     }
 }

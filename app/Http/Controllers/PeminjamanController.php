@@ -77,7 +77,11 @@ class PeminjamanController extends Controller
             ->where('e.kondisi_fisik', 'Bagus')
             ->orderBy('b.judul')
             ->orderBy('e.kode_barcode')
-            ->get(['e.id', 'e.kode_barcode as barcode', 'b.judul', 'r.nama_rak as rak']);
+            ->get(['e.id', 'e.kode_barcode as barcode', 'b.judul', 'r.nama_rak as rak', 'r.kode_rak'])
+            ->map(function ($e) {
+                $e->rak .= ' (' . $e->kode_rak . ')';
+                return $e;
+            });
 
         return view('admin.peminjaman.create', [
             'anggota'           => $anggota,
@@ -186,7 +190,7 @@ class PeminjamanController extends Controller
             ->where('d.peminjaman_id', $id)
             ->whereNull('d.deleted_at')
             ->orderBy('b.judul')
-            ->get(['d.id', 'd.status', 'e.kode_barcode', 'b.id as buku_id', 'b.judul', 'r.nama_rak']);
+            ->get(['d.id', 'd.status', 'e.kode_barcode', 'b.id as buku_id', 'b.judul', 'r.nama_rak', 'r.kode_rak']);
 
         $pengembalian = DB::table('pengembalians')
             ->where('peminjaman_id', $id)

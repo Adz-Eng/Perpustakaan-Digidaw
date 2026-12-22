@@ -140,6 +140,7 @@
         ['E-Book',       'bi-tablet-fill',                route('ebook.index'),        'ebook.*',        null],
         ['Laporan',      'bi-bar-chart-fill',             route('laporan.index'),      'laporan.*',      ['Admin', 'Petugas']],
         ['Pengaturan',   'bi-gear-fill',                  route('pengaturan.index'),   'pengaturan.*',   ['Admin', 'Petugas']],
+        ['Sampah',       'bi-trash3-fill',                route('sampah.index'),       'sampah.*',       ['Admin', 'Petugas']],
     ];
 
     $menuAnggota = [

@@ -168,6 +168,7 @@ class MemberController extends Controller
             // Email unik di level database (termasuk akun yang sudah dihapus)
             'email'         => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
             'password'      => [$isEdit ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
+            'password_confirmation' => ['required_with:password'],
             'status'        => ['required', Rule::in(['Aktif', 'Tidak Aktif'])],
             'limit_pinjam'  => ['required', 'integer', 'min:1', 'max:20'],
             'jenis_kelamin' => ['required', Rule::in(['L', 'P'])],
@@ -181,6 +182,7 @@ class MemberController extends Controller
             'password.required'      => 'Password wajib diisi.',
             'password.min'           => 'Password minimal 8 karakter.',
             'password.confirmed'     => 'Konfirmasi password tidak cocok.',
+            'password_confirmation.required_with' => 'Konfirmasi password wajib diisi.',
             'limit_pinjam.required'  => 'Batas pinjam wajib diisi.',
             'limit_pinjam.min'       => 'Batas pinjam minimal 1 buku.',
             'limit_pinjam.max'       => 'Batas pinjam maksimal 20 buku.',

@@ -8,9 +8,14 @@
             <h1 class="h3 fw-bold mb-1"><i class="bi bi-people-fill text-primary me-2"></i>Data Anggota</h1>
             <p class="text-muted mb-0">Kelola anggota perpustakaan dan kartu member</p>
         </div>
-        <a href="{{ route('anggota.create') }}" class="btn btn-primary rounded-3 px-4">
-            <i class="bi bi-plus-lg me-1"></i>Tambah Anggota
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('sampah.index', ['jenis' => 'anggota']) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-trash3 me-1"></i>Sampah
+            </a>
+            <a href="{{ route('anggota.create') }}" class="btn btn-primary rounded-3 px-4">
+                <i class="bi bi-plus-lg me-1"></i>Tambah Anggota
+            </a>
+        </div>
     </div>
 
     <x-flash />

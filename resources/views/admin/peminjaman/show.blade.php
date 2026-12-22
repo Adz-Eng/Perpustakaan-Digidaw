@@ -116,7 +116,7 @@
                                     <tr>
                                         <td><a href="{{ route('buku.show', $i->buku_id) }}" class="text-decoration-none">{{ $i->judul }}</a></td>
                                         <td class="d-none d-sm-table-cell"><code>{{ $i->kode_barcode }}</code></td>
-                                        <td class="d-none d-md-table-cell">{{ $i->nama_rak }}</td>
+                                        <td class="d-none d-md-table-cell">{{ $i->nama_rak }} <span class="small text-muted">({{ $i->kode_rak }})</span></td>
                                         <td><span class="badge text-bg-{{ $i->status === 'Dipinjam' ? 'primary' : 'success' }}">{{ $i->status }}</span></td>
                                     </tr>
                                 @endforeach

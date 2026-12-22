@@ -24,11 +24,8 @@
                    placeholder="Terisi otomatis dari nama rak">
         </div>
         <div class="form-text">
-            @if ($isEdit)
-                Kode rak dibuat otomatis dan tidak dapat diubah, meskipun nama rak diganti.
-            @else
-                Terisi otomatis: <code>RAK-</code>inisial nama rak<code>-</code>urutan (contoh: RAK-FIK-001). Tidak dapat diubah.
-            @endif
+            Terisi otomatis: <code>RAK-</code>inisial nama rak<code>-</code>urutan (contoh: RAK-FIK-001).
+            Kode ikut berubah jika inisial nama rak diganti, dan tidak dapat diisi manual.
         </div>
     </div>
 
@@ -46,22 +43,23 @@
     </div>
 </form>
 
-@unless ($isEdit)
-    @push('scripts')
+@push('scripts')
         <script>
             (function () {
                 const nama = document.getElementById('nama_rak');
                 const kode = document.getElementById('kode_rak');
                 const url = @json(route('rak.kode'));
+                const idRak = @json($isEdit ? $rak->id : null);
+                const kodeAwal = kode.value;
                 let pewaktu = null;
                 let permintaanTerakhir = 0;
 
                 function perbarui() {
                     const teks = nama.value.trim();
-                    if (teks === '') { kode.value = ''; return; }
+                    if (teks === '') { kode.value = idRak ? kodeAwal : ''; return; }
 
                     const nomor = ++permintaanTerakhir;
-                    fetch(url + '?nama=' + encodeURIComponent(teks), { headers: { 'Accept': 'application/json' } })
+                    fetch(url + '?nama=' + encodeURIComponent(teks) + (idRak ? '&id=' + idRak : ''), { headers: { 'Accept': 'application/json' } })
                         .then(function (r) { return r.json(); })
                         .then(function (data) { if (nomor === permintaanTerakhir) kode.value = data.kode; })
                         .catch(function () { /* kode tetap dibuat oleh server saat disimpan */ });
@@ -76,4 +74,3 @@
             })();
         </script>
     @endpush
-@endunless

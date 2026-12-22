@@ -17,6 +17,7 @@ use App\Http\Controllers\PortalAnggotaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublisherController;
 use App\Http\Controllers\RakBukuController;
+use App\Http\Controllers\SampahController;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\PreventDuplicateSubmission;
 use Illuminate\Support\Facades\Route;
@@ -117,6 +118,12 @@ Route::middleware(['auth', PreventDuplicateSubmission::class])->group(function (
 
         // Anggota
         Route::resource('anggota', MemberController::class)->parameters(['anggota' => 'member']);
+
+        // Sampah: pulihkan atau hapus permanen data yang dihapus
+        Route::get('/sampah', [SampahController::class, 'index'])->name('sampah.index');
+        Route::post('/sampah/{jenis}/{id}/pulihkan', [SampahController::class, 'pulihkan'])->whereNumber('id')->name('sampah.pulihkan');
+        Route::delete('/sampah/{jenis}/{id}', [SampahController::class, 'hapusPermanen'])->whereNumber('id')->name('sampah.hapus');
+        Route::delete('/sampah/{jenis}', [SampahController::class, 'kosongkan'])->name('sampah.kosongkan');
 
         // Petugas & Pengaturan (Admin dan Petugas sama-sama punya akses penuh)
         Route::resource('petugas', PetugasController::class)->parameters(['petugas' => 'petugas']);
