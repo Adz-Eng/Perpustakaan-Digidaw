@@ -65,14 +65,23 @@
                             <div class="card-body p-3 p-md-4">
                                 <h6 class="fw-bold mb-3">Buku yang Dipinjam</h6>
 
-                                <label for="cariEksemplar" class="form-label fw-medium">Cari barcode atau judul</label>
-                                <div class="input-group mb-1">
-                                    <input type="text" id="cariEksemplar" class="form-control" list="daftarEksemplar" autocomplete="off"
-                                           placeholder="Ketik atau scan barcode, lalu pilih">
-                                    <button type="button" class="btn btn-primary" id="btnTambah"><i class="bi bi-plus-lg me-1"></i>Tambah</button>
+                                <div class="mb-3">
+                                    <label for="pilihBuku" class="form-label fw-medium">1. Pilih Judul Buku</label>
+                                    <select id="pilihBuku" class="form-select">
+                                        <option value="">Cari atau pilih judul buku...</option>
+                                    </select>
                                 </div>
-                                <datalist id="daftarEksemplar"></datalist>
-                                <div class="form-text mb-3">Hanya eksemplar berstatus Tersedia dan berkondisi Bagus yang muncul.</div>
+
+                                <div class="mb-3">
+                                    <label for="pilihEksemplar" class="form-label fw-medium">2. Pilih Eksemplar</label>
+                                    <div class="input-group">
+                                        <select id="pilihEksemplar" class="form-select" disabled>
+                                            <option value="">Pilih judul buku terlebih dahulu</option>
+                                        </select>
+                                        <button type="button" class="btn btn-primary" id="btnTambah" disabled><i class="bi bi-plus-lg me-1"></i>Tambah</button>
+                                    </div>
+                                    <div class="form-text">Hanya eksemplar berstatus Tersedia dan berkondisi Bagus yang muncul.</div>
+                                </div>
 
                                 <div class="table-responsive">
                                     <table class="table align-middle mb-2">
@@ -103,14 +112,20 @@
     </div>
 @endsection
 
+@push('styles')
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+@endpush
+
 @push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
     <script>
         (function () {
             const data = @json($eksemplarTersedia);
             const awal = @json(array_map('intval', (array) old('eksemplar_id', [])));
 
-            const input = document.getElementById('cariEksemplar');
-            const daftar = document.getElementById('daftarEksemplar');
+            const selBuku = document.getElementById('pilihBuku');
+            const selEksemplar = document.getElementById('pilihEksemplar');
+            const btnTambah = document.getElementById('btnTambah');
             const tbody = document.getElementById('itemDipilih');
             const hidden = document.getElementById('hiddenInputs');
             const jumlah = document.getElementById('jumlahDipilih');
@@ -120,12 +135,15 @@
             const infoTempo = document.getElementById('infoJatuhTempo');
             const dipilih = new Map();
 
-            const label = (e) => e.barcode + ' — ' + e.judul;
-            data.forEach(function (e) {
-                const o = document.createElement('option');
-                o.value = label(e);
-                daftar.appendChild(o);
-            });
+            // Daftar judul (hanya buku yang punya eksemplar tersedia)
+            const judulBuku = new Map();
+            data.forEach(function (e) { judulBuku.set(e.buku_id, e.judul); });
+            judulBuku.forEach(function (judul, id) { selBuku.add(new Option(judul, id)); });
+
+            // Pencarian judul; jika pustaka gagal dimuat, dropdown biasa tetap berfungsi
+            if (window.TomSelect) {
+                new TomSelect(selBuku, { maxOptions: null, allowEmptyOption: false });
+            }
 
             function sisaKuota() {
                 const opt = selAnggota.options[selAnggota.selectedIndex];
@@ -148,12 +166,28 @@
                 infoTempo.textContent = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
             }
 
-            function cari(teks) {
-                teks = teks.trim().toLowerCase();
-                if (!teks) return null;
-                return data.find(function (e) { return label(e).toLowerCase() === teks; })
-                    || data.find(function (e) { return e.barcode.toLowerCase() === teks; })
-                    || null;
+            // Isi pilihan eksemplar sesuai buku yang dipilih, tanpa yang sudah ditambahkan
+            function isiEksemplar() {
+                const idBuku = selBuku.value;
+                selEksemplar.innerHTML = '';
+
+                const tersedia = data.filter(function (e) {
+                    return String(e.buku_id) === idBuku && !dipilih.has(e.id);
+                });
+
+                if (!idBuku) {
+                    selEksemplar.add(new Option('Pilih judul buku terlebih dahulu', ''));
+                } else if (tersedia.length === 0) {
+                    selEksemplar.add(new Option('Semua eksemplar buku ini sudah dipilih', ''));
+                } else {
+                    tersedia.forEach(function (e) {
+                        selEksemplar.add(new Option(e.barcode + ' — ' + e.rak, e.id));
+                    });
+                }
+
+                const kosong = !idBuku || tersedia.length === 0;
+                selEksemplar.disabled = kosong;
+                btnTambah.disabled = kosong;
             }
 
             function sel(teks, kelas) {
@@ -179,7 +213,7 @@
                     btn.className = 'btn btn-sm btn-outline-danger';
                     btn.title = 'Hapus';
                     btn.innerHTML = '<i class="bi bi-x-lg"></i>';
-                    btn.addEventListener('click', function () { dipilih.delete(e.id); render(); });
+                    btn.addEventListener('click', function () { dipilih.delete(e.id); render(); isiEksemplar(); });
                     aksi.appendChild(btn);
                     tr.appendChild(aksi);
                     tbody.appendChild(tr);
@@ -201,24 +235,22 @@
             }
 
             function tambah() {
-                const e = cari(input.value);
-                if (!e) { alert('Eksemplar tidak ditemukan. Pilih dari daftar saran.'); return; }
-                if (dipilih.has(e.id)) { alert('Eksemplar ini sudah ditambahkan.'); return; }
+                const id = parseInt(selEksemplar.value);
+                const e = data.find(function (x) { return x.id === id; });
+                if (!e) return;
+
                 const sisa = sisaKuota();
                 if (sisa !== null && dipilih.size >= sisa) {
                     alert('Melebihi sisa kuota pinjam anggota (' + sisa + ' buku).');
                     return;
                 }
                 dipilih.set(e.id, e);
-                input.value = '';
                 render();
-                input.focus();
+                isiEksemplar();
             }
 
-            document.getElementById('btnTambah').addEventListener('click', tambah);
-            input.addEventListener('keydown', function (ev) {
-                if (ev.key === 'Enter') { ev.preventDefault(); tambah(); }
-            });
+            btnTambah.addEventListener('click', tambah);
+            selBuku.addEventListener('change', isiEksemplar);
             selAnggota.addEventListener('change', perbaruiKuota);
             lama.addEventListener('input', perbaruiTempo);
 
@@ -230,6 +262,7 @@
             perbaruiKuota();
             perbaruiTempo();
             render();
+            isiEksemplar();
         })();
     </script>
 @endpush

@@ -4,9 +4,11 @@
 
 @push('styles')
     <style>
-        .cover-fill { position: relative; height: 100%; min-height: 380px; background: #dbe5f7; color: #6b86b8; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; }
-        .cover-fill img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-        @media (max-width: 767.98px) { .cover-fill { height: 400px; min-height: 0; } }
+        /* Cover ditampilkan utuh (tidak dipotong), mengikuti lebar kolom */
+        .cover-fill { position: relative; height: 100%; background: #eef2f9; color: #6b86b8; display: flex; align-items: flex-start; justify-content: center; padding: 1.25rem; }
+        .cover-bingkai { position: relative; width: 100%; max-width: 320px; }
+        .cover-bingkai img { display: block; width: 100%; height: auto; border-radius: .6rem; box-shadow: 0 6px 18px rgba(30, 64, 120, .18); }
+        .cover-kosong { width: 100%; aspect-ratio: 2 / 3; border-radius: .6rem; background: #dbe5f7; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; }
         .fakta { background: #f4f7fd; border-radius: .75rem; padding: .7rem .9rem; height: 100%; }
         .fakta .label { font-size: .7rem; letter-spacing: .05em; text-transform: uppercase; color: #6b7a99; font-weight: 600; }
         .fakta .nilai { font-weight: 600; color: #1f2a44; word-break: break-word; }
@@ -35,10 +37,16 @@
         <div class="row g-0">
             <div class="col-md-4 col-xl-3">
                 <div class="cover-fill">
-                    <i class="bi bi-book"></i>
-                    @if ($buku->cover_image)
-                        <img src="{{ route('buku.cover', $buku->id) }}?v={{ substr(md5($buku->cover_image), 0, 8) }}" alt="Cover {{ $buku->judul }}" onerror="this.style.display='none'">
-                    @endif
+                    <div class="cover-bingkai">
+                        @if ($buku->cover_image)
+                            <img src="{{ route('buku.cover', $buku->id) }}?v={{ substr(md5($buku->cover_image), 0, 8) }}"
+                                 alt="Cover {{ $buku->judul }}"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                            <div class="cover-kosong" style="display:none"><i class="bi bi-book"></i></div>
+                        @else
+                            <div class="cover-kosong"><i class="bi bi-book"></i></div>
+                        @endif
+                    </div>
                 </div>
             </div>
 
@@ -54,7 +62,7 @@
                         @if (($buku->stok_tersedia ?? 0) > 0)
                             <span class="badge rounded-pill px-3 py-2" style="background:#d1fae5;color:#047857"><i class="bi bi-check-circle-fill me-1"></i>Tersedia</span>
                         @else
-                            <span class="badge rounded-pill text-bg-danger px-3 py-2"><i class="bi bi-x-circle-fill me-1"></i>Sedang dipinjam</span>
+                            <span class="badge rounded-pill text-bg-danger px-3 py-2"><i class="bi bi-x-circle-fill me-1"></i>{{ ($buku->total_stok ?? 0) > 0 ? 'Sedang dipinjam' : 'Belum ada eksemplar' }}</span>
                         @endif
                         @if ($sedangDipinjam)
                             <span class="badge rounded-pill text-bg-info px-3 py-2"><i class="bi bi-bookmark-check-fill me-1"></i>Sedang Anda pinjam</span>

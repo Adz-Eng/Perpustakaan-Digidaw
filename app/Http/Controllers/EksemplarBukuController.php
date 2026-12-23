@@ -22,7 +22,12 @@ class EksemplarBukuController extends Controller
 
     public function create(Book $buku)
     {
-        return view('admin.eksemplar.create', $this->dataForm($buku) + ['kodeBerikutnya' => $this->pratinjauKode($buku)]);
+        $prefix = $this->prefixBarcode($buku);
+
+        return view('admin.eksemplar.create', $this->dataForm($buku) + [
+            'prefixBarcode' => $prefix,
+            'nomorAwal'     => $this->nomorTerakhir($prefix) + 1,
+        ]);
     }
 
     public function store(Request $request, Book $buku)
@@ -31,9 +36,11 @@ class EksemplarBukuController extends Controller
 
         $jumlah = (int) ($data['jumlah'] ?? 1);
 
-        DB::transaction(function () use ($data, $buku, $jumlah) {
-            // Kode barcode selalu dibuat otomatis
-            foreach ($this->buatBarcode($buku, $jumlah) as $kode) {
+        // Awalan yang sama dengan yang tampil di form
+        $kodeList = $this->buatBarcode($this->prefixBarcode($buku), $jumlah);
+
+        DB::transaction(function () use ($data, $buku, $kodeList) {
+            foreach ($kodeList as $kode) {
                 EksemplarBuku::create([
                     'buku_id'       => $buku->id,
                     'rak_id'        => $data['rak_id'],
@@ -46,7 +53,11 @@ class EksemplarBukuController extends Controller
             EksemplarBuku::sinkronStok($buku->id);
         });
 
-        return $this->kembali($buku)->with('success', $jumlah . ' eksemplar berhasil ditambahkan. Stok buku diperbarui.');
+        session()->forget('prefix_barcode.' . $buku->id);
+
+        $rentang = $jumlah > 1 ? $kodeList[0] . ' s/d ' . end($kodeList) : $kodeList[0];
+
+        return $this->kembali($buku)->with('success', $jumlah . ' eksemplar berhasil ditambahkan (' . $rentang . '). Stok buku diperbarui.');
     }
 
     public function edit(Book $buku, EksemplarBuku $eksemplar)
@@ -119,16 +130,9 @@ class EksemplarBukuController extends Controller
      * Kode barcode otomatis: {3 huruf judul}-{3 angka dari ISBN}-{urutan 001, 002, ...}
      * Contoh: SEJ-482-001
      */
-    private function buatBarcode(Book $buku, int $jumlah): array
+    private function buatBarcode(string $prefix, int $jumlah): array
     {
-        $prefix = $this->prefixBarcode($buku);
-
-        // Termasuk eksemplar yang sudah dihapus, karena kolom barcode bersifat unik
-        $terakhir = EksemplarBuku::withTrashed()
-            ->where('kode_barcode', 'like', $prefix . '-%')
-            ->pluck('kode_barcode')
-            ->map(fn ($k) => (int) substr($k, strlen($prefix) + 1))
-            ->max() ?? 0;
+        $terakhir = $this->nomorTerakhir($prefix);
 
         $hasil = [];
         for ($i = 1; $i <= $jumlah; $i++) {
@@ -138,10 +142,21 @@ class EksemplarBukuController extends Controller
         return $hasil;
     }
 
+    /** Nomor urut terbesar untuk sebuah awalan (termasuk yang di Sampah, karena barcode unik). */
+    private function nomorTerakhir(string $prefix): int
+    {
+        return EksemplarBuku::withTrashed()
+            ->where('kode_barcode', 'like', $prefix . '-%')
+            ->pluck('kode_barcode')
+            ->map(fn ($k) => (int) substr($k, strlen($prefix) + 1))
+            ->max() ?? 0;
+    }
+
     /**
-     * Awalan kode: 3 huruf pertama judul + 3 angka acak yang diambil dari ISBN.
-     * Setelah eksemplar pertama dibuat, awalan yang sama dipakai terus untuk buku itu
-     * supaya semua eksemplarnya seragam.
+     * Awalan kode: 3 huruf pertama judul + 3 angka acak dari ISBN.
+     * - Buku yang sudah punya eksemplar memakai awalan yang sama terus.
+     * - Buku baru: awalan dibuat saat form dibuka dan disimpan di session,
+     *   supaya kode yang tampil di form sama persis dengan yang disimpan.
      */
     private function prefixBarcode(Book $buku): string
     {
@@ -152,7 +167,16 @@ class EksemplarBukuController extends Controller
             }
         }
 
-        return $this->hurufJudul($buku) . '-' . $this->angkaDariIsbn($buku);
+        $kunci = 'prefix_barcode.' . $buku->id;
+        $huruf = $this->hurufJudul($buku);
+        $prefix = session($kunci);
+
+        if (! $prefix || ! str_starts_with($prefix, $huruf . '-')) {
+            $prefix = $huruf . '-' . $this->angkaDariIsbn($buku);
+            session([$kunci => $prefix]);
+        }
+
+        return $prefix;
     }
 
     private function hurufJudul(Book $buku): string
@@ -180,19 +204,6 @@ class EksemplarBukuController extends Controller
         }
 
         return random_int(0, 9) . random_int(0, 9) . random_int(0, 9);
-    }
-
-    /** Kode berikutnya untuk ditampilkan di form (berupa contoh jika buku belum punya eksemplar). */
-    private function pratinjauKode(Book $buku): string
-    {
-        $sudahPunyaKode = EksemplarBuku::withTrashed()
-            ->where('buku_id', $buku->id)
-            ->pluck('kode_barcode')
-            ->contains(fn ($kode) => preg_match('/^[A-Z]{3}-\d{3}-\d{3}$/', $kode));
-
-        return $sudahPunyaKode
-            ? $this->buatBarcode($buku, 1)[0]
-            : $this->hurufJudul($buku) . '-xxx-001';
     }
 
     private function validasi(Request $request, ?int $ignoreId = null, bool $abaikanStatus = false): array

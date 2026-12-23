@@ -77,7 +77,7 @@ class PeminjamanController extends Controller
             ->where('e.kondisi_fisik', 'Bagus')
             ->orderBy('b.judul')
             ->orderBy('e.kode_barcode')
-            ->get(['e.id', 'e.kode_barcode as barcode', 'b.judul', 'r.nama_rak as rak', 'r.kode_rak'])
+            ->get(['e.id', 'e.buku_id', 'e.kode_barcode as barcode', 'b.judul', 'r.nama_rak as rak', 'r.kode_rak'])
             ->map(function ($e) {
                 $e->rak .= ' (' . $e->kode_rak . ')';
                 return $e;

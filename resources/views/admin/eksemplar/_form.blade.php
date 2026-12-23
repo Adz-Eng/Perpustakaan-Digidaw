@@ -8,6 +8,8 @@
     @csrf
     @if ($isEdit) @method('PUT') @endif
 
+    <p class="small text-muted mb-3">Kolom bertanda <span class="text-danger fw-bold">*</span> wajib diisi.</p>
+
     <div class="mb-3">
         <label class="form-label fw-medium">Buku</label>
         <div class="form-control bg-body-secondary">
@@ -22,14 +24,16 @@
             <div class="form-control bg-body-secondary"><code>{{ $eksemplar->kode_barcode }}</code></div>
             <div class="form-text">Kode dibuat otomatis dan tidak dapat diubah.</div>
         @else
-            <div class="form-control bg-body-secondary"><code>{{ $kodeBerikutnya }}</code></div>
+            <div class="input-group">
+                <span class="input-group-text bg-body-secondary"><i class="bi bi-lock-fill text-secondary"></i></span>
+                <input type="text" id="kodeBarcode" class="form-control bg-body-secondary fw-semibold" readonly tabindex="-1"
+                       value="{{ sprintf('%s-%03d', $prefixBarcode, $nomorAwal) }}">
+            </div>
             <div class="form-text">
-                Terisi otomatis: 3 huruf dari judul, 3 angka acak dari ISBN (jika buku tidak punya ISBN, diambil acak 0-9), lalu urutan mulai 001.
+                Dibuat otomatis: 3 huruf dari judul, 3 angka acak dari ISBN (tanpa ISBN: acak 0-9), lalu nomor urut.
             </div>
         @endif
     </div>
-
-    <p class="small text-muted mb-3">Kolom bertanda <span class="text-danger fw-bold">*</span> wajib diisi.</p>
 
     <div class="mb-3">
         <label for="rak_id" class="form-label fw-medium">Rak {!! $wajib !!}</label>
@@ -86,3 +90,26 @@
         <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-lg me-1"></i>Simpan</button>
     </div>
 </form>
+
+@unless ($isEdit)
+    @push('scripts')
+        <script>
+            (function () {
+                const awalan = @json($prefixBarcode);
+                const mulai = @json($nomorAwal);
+                const jumlah = document.getElementById('jumlah');
+                const kode = document.getElementById('kodeBarcode');
+                const format = function (n) { return awalan + '-' + String(n).padStart(3, '0'); };
+
+                // Jika lebih dari satu eksemplar, tampilkan rentang kodenya
+                function perbarui() {
+                    const j = Math.min(Math.max(parseInt(jumlah.value) || 1, 1), 100);
+                    kode.value = j > 1 ? format(mulai) + ' s/d ' + format(mulai + j - 1) : format(mulai);
+                }
+
+                jumlah.addEventListener('input', perbarui);
+                perbarui();
+            })();
+        </script>
+    @endpush
+@endunless                  
