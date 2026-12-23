@@ -4,7 +4,7 @@
     $wajib = '<span class="text-danger" title="Wajib diisi">*</span>';
 @endphp
 
-<form method="POST" action="{{ $isEdit ? route('anggota.update', $member->id) : route('anggota.store') }}">
+<form method="POST" action="{{ $isEdit ? route('anggota.update', $member->id) : route('anggota.store') }}" novalidate>
     @csrf
     @if ($isEdit) @method('PUT') @endif
 

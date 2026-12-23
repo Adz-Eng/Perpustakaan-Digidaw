@@ -6,7 +6,7 @@
 @endphp
 
 <form method="POST" enctype="multipart/form-data"
-      action="{{ $isEdit ? route('ebook.update', $ebook->id) : route('ebook.store') }}">
+      action="{{ $isEdit ? route('ebook.update', $ebook->id) : route('ebook.store') }}" novalidate>
     @csrf
     @if ($isEdit) @method('PUT') @endif
 

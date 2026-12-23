@@ -22,7 +22,7 @@
         : '';
 @endphp
 
-<form action="{{ $isEdit ? route('buku.update', $buku->id) : route('buku.store') }}" method="POST" enctype="multipart/form-data">
+<form action="{{ $isEdit ? route('buku.update', $buku->id) : route('buku.store') }}" method="POST" enctype="multipart/form-data" novalidate>
     @csrf
     @if ($isEdit) @method('PUT') @endif
 

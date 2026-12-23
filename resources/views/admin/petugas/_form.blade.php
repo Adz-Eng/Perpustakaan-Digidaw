@@ -1,6 +1,6 @@
 @php $isEdit = isset($petugas); @endphp
 
-<form method="POST" action="{{ $isEdit ? route('petugas.update', $petugas->id) : route('petugas.store') }}">
+<form method="POST" action="{{ $isEdit ? route('petugas.update', $petugas->id) : route('petugas.store') }}" novalidate>
     @csrf
     @if ($isEdit) @method('PUT') @endif
 

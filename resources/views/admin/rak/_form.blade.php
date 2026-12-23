@@ -1,6 +1,6 @@
 @php $isEdit = isset($rak); @endphp
 
-<form method="POST" action="{{ $isEdit ? route('rak.update', $rak->id) : route('rak.store') }}">
+<form method="POST" action="{{ $isEdit ? route('rak.update', $rak->id) : route('rak.store') }}" novalidate>
     @csrf
     @if ($isEdit) @method('PUT') @endif
 
