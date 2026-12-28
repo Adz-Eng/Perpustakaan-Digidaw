@@ -396,6 +396,7 @@
         });
     </script>
 @endif
+@include('layouts._validasi')
 @stack('scripts')
 </body>
 </html>

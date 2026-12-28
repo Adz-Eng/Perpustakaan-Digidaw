@@ -3,8 +3,7 @@
 @endphp
 
 <form method="POST"
-      action="{{ $isEdit ? route('penerbit.update', $publisher->id) : route('penerbit.store') }}"
-      novalidate>
+      action="{{ $isEdit ? route('penerbit.update', $publisher->id) : route('penerbit.store') }}">
     @csrf
     @if ($isEdit)
         @method('PUT')
@@ -15,7 +14,7 @@
             Nama Penerbit <span class="text-danger">*</span>
         </label>
         <input type="text"
-               name="nama_penerbit"
+               name="nama_penerbit" required
                id="nama_penerbit"
                maxlength="100"
                autofocus
@@ -32,7 +31,7 @@
         <label for="alamat" class="form-label fw-semibold">
             Alamat <span class="text-danger">*</span>
         </label>
-        <textarea name="alamat"
+        <textarea name="alamat" required
                   id="alamat"
                   rows="3"
                   maxlength="1000"

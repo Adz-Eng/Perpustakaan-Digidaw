@@ -22,7 +22,7 @@
         : '';
 @endphp
 
-<form action="{{ $isEdit ? route('buku.update', $buku->id) : route('buku.store') }}" method="POST" enctype="multipart/form-data" novalidate>
+<form action="{{ $isEdit ? route('buku.update', $buku->id) : route('buku.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
     @if ($isEdit) @method('PUT') @endif
 
@@ -92,8 +92,8 @@
                         </div>
 
                         <div class="col-12 col-md-6">
-                            <label for="penulis_id" class="form-label fw-semibold">Penulis {!! $wajib !!}</label>
-                            <select name="penulis_id[]" id="penulis_id" multiple required>
+                            <label for="penulis_id" class="form-label fw-semibold">Penulis</label>
+                            <select name="penulis_id[]" id="penulis_id" multiple>
                                 @foreach ($daftarPenulis as $p)
                                     <option value="{{ $p->id }}" @selected(in_array($p->id, $penulisTerpilih))>{{ $p->nama_penulis }}@if (in_array(mb_strtolower($p->nama_penulis), $namaGanda)) — {{ \Illuminate\Support\Str::limit(($p->biografi ?? '') ?: 'tanpa biografi', 45) }}@endif</option>
                                 @endforeach
@@ -127,8 +127,8 @@
                         </div>
 
                         <div class="col-12 col-md-6">
-                            <label for="tahun_terbit" class="form-label fw-semibold">Tahun Terbit {!! $wajib !!}</label>
-                            <input type="number" name="tahun_terbit" id="tahun_terbit" value="{{ old('tahun_terbit', $isEdit ? $buku->tahun_terbit : '') }}" min="1900" max="{{ date('Y') }}" required
+                            <label for="tahun_terbit" class="form-label fw-semibold">Tahun Terbit</label>
+                            <input type="number" name="tahun_terbit" id="tahun_terbit" value="{{ old('tahun_terbit', $isEdit ? $buku->tahun_terbit : '') }}" min="1900" max="{{ date('Y') }}"
                                    class="form-control @error('tahun_terbit') is-invalid @enderror">
                             @error('tahun_terbit') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>

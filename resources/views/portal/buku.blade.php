@@ -22,7 +22,7 @@
         $fakta = [
             ['ISBN',           'bi-upc',                $buku->isbn ?: '-'],
             ['Penerbit',       'bi-building',           $buku->nama_penerbit ?? '-'],
-            ['Tahun Terbit',   'bi-calendar3',          $buku->tahun_terbit],
+            ['Tahun Terbit',   'bi-calendar3',          $buku->tahun_terbit ?: '-'],
             ['Jumlah Halaman', 'bi-file-earmark-text',  number_format($buku->jumlah_halaman, 0, ',', '.') . ' halaman'],
             ['Bahasa',         'bi-translate',          $buku->bahasa ?: '-'],
             ['Edisi',          'bi-journal-bookmark',   $buku->edisi ?: '-'],

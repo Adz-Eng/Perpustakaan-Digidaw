@@ -3,8 +3,7 @@
 @endphp
 
 <form method="POST"
-      action="{{ $isEdit ? route('penulis.update', $author->id) : route('penulis.store') }}"
-      novalidate>
+      action="{{ $isEdit ? route('penulis.update', $author->id) : route('penulis.store') }}">
     @csrf
     @if ($isEdit)
         @method('PUT')
@@ -15,7 +14,7 @@
             Nama Penulis <span class="text-danger">*</span>
         </label>
         <input type="text"
-               name="nama_penulis"
+               name="nama_penulis" required
                id="nama_penulis"
                maxlength="100"
                autofocus

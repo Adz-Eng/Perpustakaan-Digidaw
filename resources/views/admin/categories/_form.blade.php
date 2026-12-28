@@ -3,8 +3,7 @@
 @endphp
 
 <form method="POST"
-      action="{{ $isEdit ? route('kategori.update', $category->id) : route('kategori.store') }}"
-      novalidate>
+      action="{{ $isEdit ? route('kategori.update', $category->id) : route('kategori.store') }}">
     @csrf
     @if ($isEdit)
         @method('PUT')
@@ -15,7 +14,7 @@
             Nama Kategori <span class="text-danger">*</span>
         </label>
         <input type="text"
-               name="nama_kategori"
+               name="nama_kategori" required
                id="nama_kategori"
                maxlength="100"
                autofocus

@@ -83,7 +83,14 @@ class PeminjamanController extends Controller
                 return $e;
             });
 
+        // Semua judul bisa dipilih, termasuk yang belum punya eksemplar
+        $daftarBuku = DB::table('books')
+            ->whereNull('deleted_at')
+            ->orderBy('judul')
+            ->get(['id', 'judul', 'total_stok']);
+
         return view('admin.peminjaman.create', [
+            'daftarBuku'        => $daftarBuku,
             'anggota'           => $anggota,
             'eksemplarTersedia' => $eksemplarTersedia,
             'lamaBawaan'        => config('perpustakaan.lama_pinjam_hari'),

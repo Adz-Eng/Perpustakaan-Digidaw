@@ -176,6 +176,7 @@
     });
 </script>
 @include('layouts._scripts')
+@include('layouts._validasi')
 @stack('scripts')
 </body>
 </html>

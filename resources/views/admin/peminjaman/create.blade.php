@@ -41,7 +41,6 @@
                                             </option>
                                         @endforeach
                                     </select>
-                                    <div class="form-text" id="infoKuota">Pilih anggota untuk melihat sisa kuota pinjam.</div>
                                 </div>
 
                                 <div class="mb-3">
@@ -49,6 +48,7 @@
                                     <input type="number" name="lama_pinjam" id="lama_pinjam" min="1" max="{{ $lamaMaks }}" required
                                            class="form-control @error('lama_pinjam') is-invalid @enderror"
                                            value="{{ old('lama_pinjam', $lamaBawaan) }}">
+                                    <div class="text-danger small mt-1" id="peringatanLama" style="display:none">Lama pinjam maksimal {{ $lamaMaks }} hari.</div>
                                     <div class="form-text">Jatuh tempo: <strong id="infoJatuhTempo">-</strong> (maksimal {{ $lamaMaks }} hari)</div>
                                 </div>
 
@@ -72,6 +72,15 @@
                                     </select>
                                 </div>
 
+                                <div class="border rounded-3 p-2 px-3 mb-3 bg-light" id="kotakKuota">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-medium"><i class="bi bi-bookmark-check me-1 text-primary"></i>Batas pinjam</span>
+                                        <span class="badge text-bg-secondary fs-6" id="angkaKuota">-</span>
+                                    </div>
+                                    <div class="progress mt-2" style="height:6px"><div class="progress-bar" id="barKuota" style="width:0"></div></div>
+                                    <div class="small text-muted mt-1" id="ketKuota">Pilih anggota untuk melihat batas pinjam.</div>
+                                </div>
+
                                 <div class="mb-3">
                                     <label for="pilihEksemplar" class="form-label fw-medium">2. Pilih Eksemplar</label>
                                     <div class="input-group">
@@ -81,6 +90,7 @@
                                         <button type="button" class="btn btn-primary" id="btnTambah" disabled><i class="bi bi-plus-lg me-1"></i>Tambah</button>
                                     </div>
                                     <div class="form-text">Hanya eksemplar berstatus Tersedia dan berkondisi Bagus yang muncul.</div>
+                                    <div class="alert alert-warning small py-2 mt-2 mb-0" id="infoBuku" style="display:none"></div>
                                 </div>
 
                                 <div class="table-responsive">
@@ -121,41 +131,74 @@
     <script>
         (function () {
             const data = @json($eksemplarTersedia);
+            const daftarBuku = @json($daftarBuku);
             const awal = @json(array_map('intval', (array) old('eksemplar_id', [])));
+            const urlTambahEksemplar = @json(route('buku.eksemplar.create', '__ID__'));
 
+            const form = document.getElementById('formPinjam');
             const selBuku = document.getElementById('pilihBuku');
             const selEksemplar = document.getElementById('pilihEksemplar');
             const btnTambah = document.getElementById('btnTambah');
+            const infoBuku = document.getElementById('infoBuku');
             const tbody = document.getElementById('itemDipilih');
             const hidden = document.getElementById('hiddenInputs');
             const jumlah = document.getElementById('jumlahDipilih');
             const selAnggota = document.getElementById('member_id');
-            const infoKuota = document.getElementById('infoKuota');
+            const angkaKuota = document.getElementById('angkaKuota');
+            const barKuota = document.getElementById('barKuota');
+            const ketKuota = document.getElementById('ketKuota');
             const lama = document.getElementById('lama_pinjam');
             const infoTempo = document.getElementById('infoJatuhTempo');
+            const peringatanLama = document.getElementById('peringatanLama');
             const dipilih = new Map();
+            let pewaktuLama = null;
 
-            // Daftar judul (hanya buku yang punya eksemplar tersedia)
-            const judulBuku = new Map();
-            data.forEach(function (e) { judulBuku.set(e.buku_id, e.judul); });
-            judulBuku.forEach(function (judul, id) { selBuku.add(new Option(judul, id)); });
+            function peringatan(judul, teks) {
+                if (window.Swal) Swal.fire({ icon: 'warning', title: judul, text: teks });
+                else alert(judul + '\n' + teks);
+            }
 
-            // Pencarian judul; jika pustaka gagal dimuat, dropdown biasa tetap berfungsi
+            // Semua judul tampil; yang tidak bisa dipinjam diberi keterangan
+            daftarBuku.forEach(function (b) {
+                const adaTersedia = data.some(function (e) { return Number(e.buku_id) === Number(b.id); });
+                let label = b.judul;
+                if (!Number(b.total_stok)) label += ' (belum ada eksemplar)';
+                else if (!adaTersedia) label += ' (tidak tersedia)';
+                selBuku.add(new Option(label, b.id));
+            });
+
             if (window.TomSelect) {
                 new TomSelect(selBuku, { maxOptions: null, allowEmptyOption: false });
             }
 
-            function sisaKuota() {
+            function anggotaDipilih() {
                 const opt = selAnggota.options[selAnggota.selectedIndex];
                 if (!opt || !opt.value) return null;
-                return Math.max(0, parseInt(opt.dataset.limit) - parseInt(opt.dataset.aktif));
+                return { limit: parseInt(opt.dataset.limit), aktif: parseInt(opt.dataset.aktif) };
             }
 
+            function sisaKuota() {
+                const a = anggotaDipilih();
+                return a === null ? null : Math.max(0, a.limit - a.aktif);
+            }
+
+            // Contoh: belum pinjam sama sekali dengan batas 3 => 0/3
             function perbaruiKuota() {
-                const sisa = sisaKuota();
-                infoKuota.textContent = sisa === null
-                    ? 'Pilih anggota untuk melihat sisa kuota pinjam.'
-                    : 'Sisa kuota pinjam: ' + sisa + ' buku.';
+                const a = anggotaDipilih();
+                if (a === null) {
+                    angkaKuota.textContent = '-';
+                    angkaKuota.className = 'badge text-bg-secondary fs-6';
+                    barKuota.style.width = '0';
+                    ketKuota.textContent = 'Pilih anggota untuk melihat batas pinjam.';
+                    return;
+                }
+                const terpakai = a.aktif + dipilih.size;
+                const penuh = terpakai >= a.limit;
+                angkaKuota.textContent = terpakai + '/' + a.limit;
+                angkaKuota.className = 'badge fs-6 ' + (penuh ? 'text-bg-danger' : 'text-bg-primary');
+                barKuota.style.width = Math.min(100, a.limit ? (terpakai / a.limit) * 100 : 100) + '%';
+                barKuota.className = 'progress-bar ' + (penuh ? 'bg-danger' : '');
+                ketKuota.textContent = 'Sedang dipinjam ' + a.aktif + ' buku, dipilih sekarang ' + dipilih.size + ' buku.';
             }
 
             function perbaruiTempo() {
@@ -166,17 +209,48 @@
                 infoTempo.textContent = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
             }
 
-            // Isi pilihan eksemplar sesuai buku yang dipilih, tanpa yang sudah ditambahkan
+            // Ketikan dibatasi 1 sampai batas maksimal dari Pengaturan
+            function batasiLama() {
+                const maks = parseInt(lama.max);
+                if (lama.value !== '') {
+                    const n = parseInt(lama.value);
+                    if (n > maks) {
+                        lama.value = maks;
+                        peringatanLama.style.display = '';
+                        clearTimeout(pewaktuLama);
+                        pewaktuLama = setTimeout(function () { peringatanLama.style.display = 'none'; }, 3000);
+                    } else if (n < 1) {
+                        lama.value = 1;
+                    }
+                }
+                perbaruiTempo();
+            }
+
             function isiEksemplar() {
                 const idBuku = selBuku.value;
                 selEksemplar.innerHTML = '';
+                infoBuku.style.display = 'none';
+                infoBuku.textContent = '';
 
-                const tersedia = data.filter(function (e) {
-                    return String(e.buku_id) === idBuku && !dipilih.has(e.id);
-                });
+                const buku = daftarBuku.find(function (b) { return String(b.id) === idBuku; });
+                const semua = data.filter(function (e) { return String(e.buku_id) === idBuku; });
+                const tersedia = semua.filter(function (e) { return !dipilih.has(e.id); });
 
                 if (!idBuku) {
                     selEksemplar.add(new Option('Pilih judul buku terlebih dahulu', ''));
+                } else if (buku && !Number(buku.total_stok)) {
+                    selEksemplar.add(new Option('Belum ada eksemplar', ''));
+                    infoBuku.textContent = 'Buku ini belum memiliki eksemplar, jadi belum bisa dipinjam. ';
+                    const tautan = document.createElement('a');
+                    tautan.href = urlTambahEksemplar.replace('__ID__', idBuku);
+                    tautan.className = 'alert-link';
+                    tautan.textContent = 'Tambah eksemplar';
+                    infoBuku.appendChild(tautan);
+                    infoBuku.style.display = '';
+                } else if (semua.length === 0) {
+                    selEksemplar.add(new Option('Tidak ada eksemplar yang tersedia', ''));
+                    infoBuku.textContent = 'Semua eksemplar buku ini sedang dipinjam, rusak, atau dalam perawatan.';
+                    infoBuku.style.display = '';
                 } else if (tersedia.length === 0) {
                     selEksemplar.add(new Option('Semua eksemplar buku ini sudah dipilih', ''));
                 } else {
@@ -203,8 +277,7 @@
                 dipilih.forEach(function (e) {
                     const tr = document.createElement('tr');
                     tr.appendChild(sel(e.judul));
-                    const kode = sel(e.barcode, 'd-none d-sm-table-cell');
-                    tr.appendChild(kode);
+                    tr.appendChild(sel(e.barcode, 'd-none d-sm-table-cell'));
                     tr.appendChild(sel(e.rak, 'd-none d-md-table-cell'));
 
                     const aksi = document.createElement('td');
@@ -232,6 +305,7 @@
                     tbody.appendChild(tr);
                 }
                 jumlah.textContent = dipilih.size;
+                perbaruiKuota();
             }
 
             function tambah() {
@@ -239,9 +313,14 @@
                 const e = data.find(function (x) { return x.id === id; });
                 if (!e) return;
 
-                const sisa = sisaKuota();
-                if (sisa !== null && dipilih.size >= sisa) {
-                    alert('Melebihi sisa kuota pinjam anggota (' + sisa + ' buku).');
+                const a = anggotaDipilih();
+                if (a === null) {
+                    peringatan('Pilih anggota dulu', 'Anggota harus dipilih sebelum menambahkan buku.');
+                    return;
+                }
+                if (dipilih.size >= sisaKuota()) {
+                    peringatan('Batas peminjaman sudah cukup',
+                        'Anggota ini sudah mencapai batas pinjam ' + a.limit + ' buku (' + (a.aktif + dipilih.size) + '/' + a.limit + ').');
                     return;
                 }
                 dipilih.set(e.id, e);
@@ -251,16 +330,35 @@
 
             btnTambah.addEventListener('click', tambah);
             selBuku.addEventListener('change', isiEksemplar);
-            selAnggota.addEventListener('change', perbaruiKuota);
-            lama.addEventListener('input', perbaruiTempo);
+            selAnggota.addEventListener('change', function () {
+                perbaruiKuota();
+                const sisa = sisaKuota();
+                if (sisa !== null && dipilih.size > sisa) {
+                    peringatan('Batas peminjaman terlampaui',
+                        'Anggota ini hanya bisa meminjam ' + sisa + ' buku lagi. Kurangi buku yang dipilih.');
+                }
+            });
+            lama.addEventListener('keydown', function (ev) {
+                if (['e', 'E', '+', '-', '.', ','].includes(ev.key)) ev.preventDefault();
+            });
+            lama.addEventListener('input', batasiLama);
+
+            form.addEventListener('submit', function (ev) {
+                if (dipilih.size === 0) {
+                    ev.preventDefault();
+                    peringatan('Form belum diisi', 'Pilih minimal satu eksemplar buku yang dipinjam.');
+                } else if (dipilih.size > sisaKuota()) {
+                    ev.preventDefault();
+                    peringatan('Batas peminjaman sudah cukup', 'Jumlah buku yang dipilih melebihi batas pinjam anggota.');
+                }
+            });
 
             awal.forEach(function (id) {
                 const e = data.find(function (x) { return x.id === id; });
                 if (e) dipilih.set(e.id, e);
             });
 
-            perbaruiKuota();
-            perbaruiTempo();
+            batasiLama();
             render();
             isiEksemplar();
         })();

@@ -93,12 +93,12 @@ class BookController extends Controller
         $data = $request->validate([
             'isbn'           => ['nullable', 'string', 'max:13', 'unique:' . self::T_BUKU . ',isbn'],
             'judul'          => ['required', 'string', 'max:100'],
-            'penulis_id'     => ['required', 'array', 'min:1'],
+            'penulis_id'     => ['nullable', 'array'],
             'penulis_id.*'   => ['integer', 'distinct', Rule::exists(self::T_PENULIS, 'id')->whereNull('deleted_at')],
             'penerbit_id'    => ['nullable', 'integer', 'exists:' . self::T_PENERBIT . ',id'],
             'kategori'       => ['required', 'array', 'min:1'],
             'kategori.*'     => ['integer', 'exists:' . self::T_KATEGORI . ',id'],
-            'tahun_terbit'   => ['required', 'integer', 'between:1900,' . date('Y')],
+            'tahun_terbit'   => ['nullable', 'integer', 'between:1900,' . date('Y')],
             'jumlah_halaman' => ['required', 'integer', 'min:1'],
             'bahasa'         => ['nullable', 'string', 'max:50'],
             'edisi'          => ['nullable', 'string', 'max:100'],
@@ -122,7 +122,7 @@ class BookController extends Controller
                     'jumlah_halaman' => $data['jumlah_halaman'],
                     'bahasa'         => $data['bahasa'] ?? null,
                     'edisi'          => $data['edisi'] ?? null,
-                    'tahun_terbit'   => $data['tahun_terbit'],
+                    'tahun_terbit'   => $data['tahun_terbit'] ?? null,
                     'sinopsis'       => $data['sinopsis'] ?? null,
                     'cover_image'    => $path,
                     'harga'          => $data['harga'],
@@ -134,7 +134,7 @@ class BookController extends Controller
                     'updated_at'     => $now,
                 ]);
 
-                $this->simpanPenulis($bukuId, $data['penulis_id']);
+                $this->simpanPenulis($bukuId, $data['penulis_id'] ?? []);
                 $this->simpanKategori($bukuId, $data['kategori'] ?? []);
 
                 return $bukuId;
@@ -207,12 +207,12 @@ class BookController extends Controller
         $data = $request->validate([
             'isbn'           => ['nullable', 'string', 'max:13', Rule::unique(self::T_BUKU, 'isbn')->ignore($id)],
             'judul'          => ['required', 'string', 'max:100'],
-            'penulis_id'     => ['required', 'array', 'min:1'],
+            'penulis_id'     => ['nullable', 'array'],
             'penulis_id.*'   => ['integer', 'distinct', Rule::exists(self::T_PENULIS, 'id')->whereNull('deleted_at')],
             'penerbit_id'    => ['nullable', 'integer', 'exists:' . self::T_PENERBIT . ',id'],
             'kategori'       => ['required', 'array', 'min:1'],
             'kategori.*'     => ['integer', 'exists:' . self::T_KATEGORI . ',id'],
-            'tahun_terbit'   => ['required', 'integer', 'between:1900,' . date('Y')],
+            'tahun_terbit'   => ['nullable', 'integer', 'between:1900,' . date('Y')],
             'jumlah_halaman' => ['required', 'integer', 'min:1'],
             'bahasa'         => ['nullable', 'string', 'max:50'],
             'edisi'          => ['nullable', 'string', 'max:100'],
@@ -233,7 +233,7 @@ class BookController extends Controller
                     'jumlah_halaman' => $data['jumlah_halaman'],
                     'bahasa'         => $data['bahasa'] ?? null,
                     'edisi'          => $data['edisi'] ?? null,
-                    'tahun_terbit'   => $data['tahun_terbit'],
+                    'tahun_terbit'   => $data['tahun_terbit'] ?? null,
                     'sinopsis'       => $data['sinopsis'] ?? null,
                     'penerbit_id'    => $data['penerbit_id'] ?? null,
                     'harga'          => $data['harga'],
@@ -249,7 +249,7 @@ class BookController extends Controller
                 DB::table(self::PIVOT_PENULIS)->where('buku_id', $id)->delete();
                 DB::table(self::PIVOT_KATEGORI)->where('buku_id', $id)->delete();
 
-                $this->simpanPenulis((int) $id, $data['penulis_id']);
+                $this->simpanPenulis((int) $id, $data['penulis_id'] ?? []);
                 $this->simpanKategori((int) $id, $data['kategori'] ?? []);
             });
         } catch (\Throwable $e) {
